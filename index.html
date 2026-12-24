@@ -148,13 +148,26 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 #shareAudio{display:flex;align-items:center;gap:8px;color:#ffdfa3;font-size:14px;margin:10px 0}
 #shareMusic{width:18px;height:18px;accent-color:var(--gold)}
 @media(max-width:550px){.tune{padding:10px 12px;gap:6px}.tune span{white-space:normal;overflow-wrap:anywhere}#modeMusic button{min-height:39px}}
+#homeHands{min-height:50px;white-space:nowrap;color:var(--gold);border-color:#ffda917a;font-weight:500;letter-spacing:.04em}
+#homeHands:hover{border-color:var(--gold);background:#304344}
+#homeHands[aria-pressed="true"]{background:#ffe0a3;color:#132633}
+#homeHands[data-pending="true"]{border-style:dashed;background:#243a3a}
+#cameraPanel{z-index:2;bottom:max(16%,96px)}
+#cameraPanel video{max-height:42vh;object-fit:contain}
+#cameraPanel #skeleton{max-height:42vh;object-fit:contain}
+@media(max-width:1100px){#homeHands{min-height:45px;padding:0 15px}}
+@media(max-aspect-ratio:11/10),(max-height:540px){#homeHands{min-height:39px;font-size:14px;padding:0 12px;gap:6px}#homeHands svg{width:21px}}
+@media(max-width:540px){body[data-mode="0"] .mark{font-size:0;gap:0;letter-spacing:0}#homeHands{padding:0 10px;gap:5px;font-size:13px;min-height:39px}}
+@media(max-width:395px){#homeHands{min-height:36px;padding:0 8px}}
+@media(max-width:359px){body[data-mode="0"] .mark{display:none}body[data-mode="0"] .tools{margin:auto;gap:3px}#homeHands{padding:0 6px;gap:3px}}
+@media(max-height:540px){#cameraPanel{bottom:68px}}
 </style>
 </head>
 <body data-mode="0">
 <canvas id="sky"></canvas><div id="webgl" hidden></div>
 <canvas id="stage" aria-label="四猫圣诞树互动场景"></canvas><canvas id="dancers" hidden aria-hidden="true" style="pointer-events:none"></canvas><div class="shade"></div>
 <header><div class="mark"><svg class="em" viewBox="0 0 40 40"><path d="M5 23Q3 18 5 8Q7 6 15 13Q21 11 26 13Q34 6 35 8Q37 19 35 23C36 37 4 37 5 23Z"/><path d="M12 21v2m16-2v2m-10 2q2 3 4 0M20 1q0 6 5 6-5 0-5 5 0-5-5-5 5 0 5-6Z"/></svg>MIND A DAY</div>
-<div class="tools"><button class="circle" id="workshop" aria-label="圣诞布置与原版功能" title="圣诞布置与原版功能"></button><button class="circle" id="bgBtn" aria-label="播放音乐"></button><button class="circle" id="volume" hidden aria-label="切换声音"></button><button class="circle" id="pause" aria-label="暂停"></button><button class="circle" id="full" aria-label="切换全屏"></button><button class="circle" id="info" aria-label="玩法与设置"></button></div></header>
+<div class="tools"><button id="homeHands" class="pill" aria-label="手势控制" aria-pressed="false" title="开启手势控制，使用摄像头操作经典圣诞树"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 12.4V5.1a1.55 1.55 0 0 1 3.1 0v5.1-7a1.55 1.55 0 0 1 3.1 0v7-5.8a1.55 1.55 0 0 1 3.1 0v6.5-4.1a1.55 1.55 0 0 1 3.1 0v7.6c0 4.3-2.7 7.4-7.1 7.4-2.7 0-4.4-1.1-6.1-3.3l-4-5.5c-1.1-1.6.9-3.5 2.4-2.2l2.4 2.3v-.7Z"/><path d="M7.3 13.1c1.7-.1 3.4.9 4 2.5"/></svg><span id="homeHandsText">手势控制</span></button><button class="circle" id="workshop" aria-label="圣诞布置与原版功能" title="圣诞布置与原版功能"></button><button class="circle" id="bgBtn" aria-label="播放音乐"></button><button class="circle" id="volume" hidden aria-label="切换声音"></button><button class="circle" id="pause" aria-label="暂停"></button><button class="circle" id="full" aria-label="切换全屏"></button><button class="circle" id="info" aria-label="玩法与设置"></button></div></header>
 <main><div class="kicker" id="kicker">CHRISTMAS EDITION</div><h1 id="title">Aurora<br> <i>Noël</i></h1><div class="sub" id="subtitle">四猫圣诞夜</div><div id="countdown"></div><div id="wish"></div><div id="hint" class="hint"></div><div id="actions"></div><div id="track" hidden><div id="progressbar"></div></div></main>
 <footer><nav id="modes" aria-label="选择玩法"></nav></footer>
 <button id="credit">Aurora Noël · @wdaaaa</button><div id="note">仅供驻车时体验</div>
@@ -217,7 +230,7 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 </div>
 </section><section id="about"><h2>Aurora Noël</h2>
 <p>点照片翻看四猫相册，横滑旋转树身，长按空白处让星光散开。猫猫雨里可以接住照片，过山车可切换速度。进入舞蹈后，四只猫会跟着同一段动作表演。</p>
-<p>点右上角调节图标打开圣诞布置、回忆相册、祝福分享和手势控制。在经典场景里，拖动旋转，双指捏合缩放，悬停或轻触相框查看照片。</p><button class="pill" id="guideHub">打开圣诞布置</button><p id="playerStatus"></p>
+<p>在圣诞树主页点右上角「手势控制」，允许摄像头后用食指移动光标、捏合抓取相框、张掌绽放星光。点「关闭手势」即可退出。在经典场景里，拖动旋转，双指捏合缩放，悬停或轻触相框查看照片。</p><button class="pill" id="guideHub">打开圣诞布置</button><p id="playerStatus"></p>
 <div class="row"><button id="choose" class="pill">选取音频或视频</button><button id="reset" class="pill">恢复默认</button></div>
 <p class="row"><label for="offset">舞步微调</label><input id="offset" type="range" min="-1000" max="1000" value="0" step="20"><output id="ms">0 ms</output></p>
 <p>选取的文件只在本机播放。正值会让舞步提前。仅供个人非商业欣赏，请在驻车时使用。</p>
@@ -8110,11 +8123,13 @@ function sceneUI(){
   for(let [n,k] of ['catView','orbitView','floatView'].entries())$(k).classList.toggle('active',variant===n);
   if(mode===0){
     $('subtitle').textContent=['四猫圣诞夜','经典圣诞树','星光漂浮'][variant];
-    $('hint').textContent=variant?'轻触相框 · 双指缩放 · 长按绽放':'轻触相框看大图 · 横滑旋转';
+    if(!cam)$('hint').textContent=variant?'轻触相框 · 双指缩放 · 长按绽放':'轻触相框看大图 · 横滑旋转';
   }
   $('renderState').textContent=gpu?'3D 场景 · 拖动旋转，按住绽放星光':'轻量画布 · 部分材质与抓取效果需 WebGL 2';
   if(gpu)gpu.setMode(floatOn()?'float':'tree');
-  if(!classicOn()&&cam)endCamera();
+  $('homeHands').hidden=mode!==0;
+  if(cam&&(!gpu||mode!==0||cam.active&&!classicOn()))endCamera(!gpu);
+  if(mode===0&&cam)handUI($('camStatus').textContent);
   $('bgBtn').hidden=mode===3;writeAction()
 }
 function view(n){
@@ -8203,7 +8218,7 @@ function setupHub(){
   stage.addEventListener('pointerup',activateMusic);
   $('actions').addEventListener('click',activateMusic);
   window.addEventListener('keydown',e=>{if(!modal&&/^[1-4]$/.test(e.key))activateMusic()});
-  $('hands').onclick=()=>cam?endCamera():startCamera();$('stopCam').onclick=endCamera;
+  $('homeHands').onclick=$('hands').onclick=toggleHands;$('stopCam').onclick=()=>endCamera(true);handUI();
   $('remember').onclick=()=>{commitWish();hide();toast(visitor?'祝福已预览':'祝福已保存')};
   $('reveal').onclick=()=>{commitWish(false);hide();intro()};
   $('shareWish').onclick=shareWish;$('saveCard').onclick=saveCard;$('sendGift').onclick=cloudCard;
@@ -8448,24 +8463,70 @@ async function bootGift(){
   refreshPhotos()
 }
 const mpRoot='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
-function endCamera(){
+function handUI(message=''){
+  const btn=$('homeHands'),on=!!cam?.active,pending=!!cam&&!on;
+  const label=on?'关闭手势':pending?'取消开启':'手势控制';
+  $('homeHandsText').textContent=label;
+  btn.setAttribute('aria-label',label);
+  btn.setAttribute('aria-pressed',String(on));
+  btn.dataset.pending=String(pending);
+  btn.title=on?'关闭手势控制和摄像头':pending?'取消开启摄像头':'开启手势控制，使用摄像头操作经典圣诞树';
+  $('hands').textContent=on?'关闭摄像头':pending?'取消开启':'开启摄像头';
+  $('camStatus').textContent=message;
+  if(mode===0){
+    $('hint').textContent=on?'食指移动 · 捏合抓取 · 张掌绽放':pending?message:
+      variant?'轻触相框 · 双指缩放 · 长按绽放':'轻触相框看大图 · 横滑旋转'
+  }
+}
+function disposeHands(session){
+  if(!session?.hands||session.busy||session.disposed)return;
+  session.disposed=true;
+  try{Promise.resolve(session.hands.close()).catch(()=>{})}catch{}
+}
+function endCamera(restore=false){
   const session=cam;cam=null;
-  if(session){clearInterval(session.timer);session.stream?.getTracks().forEach(t=>t.stop());if(session.hands&&!session.busy)Promise.resolve(session.hands.close()).catch(()=>{})}
+  if(session){
+    clearInterval(session.timer);clearTimeout(session.timeout);
+    session.stream?.getTracks().forEach(t=>t.stop());disposeHands(session)
+  }
   $('monitor').srcObject=null;$('cameraPanel').hidden=$('handCursor').hidden=true;
-  tracking.current=idleHand;$('hands').textContent='开启摄像头';$('camStatus').textContent=''
+  tracking.current=idleHand;handUI();
+  if(restore===true&&session?.returnToCats&&variant===1){
+    variant=0;if(mode===0)sceneUI()
+  }
+}
+function handNotice(msg){
+  handUI(msg);
+  if(!modal)toast(msg)
+}
+function toggleHands(){
+  if(cam){endCamera(true);return}
+  startCamera()
 }
 async function startCamera(){
-  if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext){$('camStatus').textContent='此浏览器或页面无法访问摄像头，请使用触控。';return}
-  if(!gpu){$('camStatus').textContent='未检测到 3D 场景，请开启 WebGL 2 或使用触控。';return}
-  if(!classicOn()){variant=1;change(0)}
-  const session=cam={busy:false},vid=$('monitor'),can=$('skeleton'),g=can.getContext('2d'),track=createHandTracker();
-  $('hands').textContent='取消开启';$('camStatus').textContent='正在请求摄像头权限…';
-  function fail(){if(cam!==session)return;endCamera();$('camStatus').textContent='无法启动手势。请检查摄像头权限和模型网络连接。';toast('摄像头不可用，可继续触控')}
+  if(cam||document.hidden)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.isSecureContext){
+    handNotice('当前浏览器无法使用摄像头，可继续触控');return
+  }
+  if(!gpu){handNotice('手势需要 3D 场景，请稍后重试或使用触控');return}
+  const session=cam={busy:false,active:false,returnToCats:variant===0},vid=$('monitor'),can=$('skeleton'),g=can.getContext('2d'),track=createHandTracker();
+  handUI('等待摄像头授权 · 仅在本机识别手势');
+  function fail(err){
+    if(cam!==session)return;
+    const msg=err?.name==='NotAllowedError'?'未获摄像头权限，可继续触控':
+      err?.name==='NotFoundError'?'未检测到摄像头，可继续触控':
+      err?.name==='NotReadableError'?'摄像头正被占用，请稍后重试':
+      session.stream?'手势识别中断，请检查网络或摄像头':'无法开启摄像头，可继续触控';
+    endCamera(true);handNotice(msg)
+  }
   try{
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
     if(cam!==session){stream.getTracks().forEach(t=>t.stop());return}
-    session.stream=stream;vid.srcObject=stream;await vid.play();
-    $('camStatus').textContent='正在加载手势模型…';
+    session.stream=stream;
+    for(const t of stream.getVideoTracks())t.addEventListener('ended',fail,{once:true});
+    session.timeout=setTimeout(fail,30000);
+    vid.srcObject=stream;await vid.play();if(cam!==session)return;
+    handUI('正在加载手势模型…');
     if(!window.Hands)await new Promise((res,rej)=>{const s=document.createElement('script');s.src=mpRoot+'hands.js';s.crossOrigin='anonymous';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
     if(cam!==session)return;
     const hands=session.hands=new window.Hands({locateFile:file=>mpRoot+file});
@@ -8479,17 +8540,25 @@ async function startCamera(){
       if(marks){for(let chain of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[0,17]])path(g,chain.flatMap(i=>[marks[i].x*a,marks[i].y*b]),null,'#8dffbf',3);
         for(let p of marks)disk(g,p.x*a,p.y*b,4,'#fff1be')}
     });
-    await hands.initialize();if(cam!==session)return;
-    $('cameraPanel').hidden=false;$('hands').textContent='关闭摄像头';$('camStatus').textContent='已开启 · 食指控制光标';
-    if(modal)hide();
+    session.busy=true;
+    try{await hands.initialize()}finally{session.busy=false;if(cam!==session)disposeHands(session)}
+    if(cam!==session)return;
+    clearTimeout(session.timeout);session.active=true;
+    if(!classicOn()){variant=1;change(0)}
+    else if(paused){paused=false;sync()}
+    if(session!==cam)return;
+    g.clearRect(0,0,can.width,can.height);
+    $('cameraPanel').hidden=false;handUI('已开启 · 食指控制光标');
+    if(modal&&page===3&&!$('hub').hidden)hide();
+    if(!modal)toast('手势已开启 · 捏合抓取相框，张掌绽放星光');
     session.timer=setInterval(async()=>{
       if(session!==cam||session.busy||vid.readyState<2||stop())return;
-      session.busy=true;try{await hands.send({image:vid})}catch{fail()}finally{session.busy=false;if(cam!==session)Promise.resolve(hands.close()).catch(()=>{})}
+      session.busy=true;try{await hands.send({image:vid})}catch(err){fail(err)}finally{session.busy=false;if(cam!==session)disposeHands(session)}
     },48)
-  }catch{fail()}
+  }catch(err){fail(err)}
 }
-window.addEventListener('pagehide',endCamera);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam)endCamera()});
+window.addEventListener('pagehide',()=>endCamera(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam)endCamera(true)});
 
 
 function floatCanvas(){
@@ -8579,6 +8648,7 @@ function source(src){
   sound.loop=true;sound.load();local=0;silent=!src;controls();writeAction();if(mode===3)restart()
 }
 function change(n,standby=false){
+  if(cam&&(!cam.active||n!==0))endCamera(true);
   if(mode===n&&n!==0){if(paused){paused=false;sync()}return}
   bgMessage='';$('dancers').hidden=true;mode=n;local=0;paused=standby;spread=0;hold=false;velocity=0;zoom=1;speed=0;layout();
   if(n===2){carTravel=5.1;yaw=0}
