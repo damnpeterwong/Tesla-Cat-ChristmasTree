@@ -8214,7 +8214,13 @@ function setupHub(){
   $('loud').oninput=e=>{
     for(const el of [sound,...playlist.map(t=>t.audio)])el.volume=+e.target.value/100
   };
-  $('loud').oninput({target:$('loud')});restoreSongs();songUI();
+  $('loud').oninput({target:$('loud')});restoreSongs().then(()=>{
+    if(!musicStarted&&mode===0&&!visitor&&!modal&&!paused&&!params.has('intro')&&!params.has('gift')&&!location.hash&&onlineMix)activateMusic()
+  });songUI();
+  document.addEventListener('click',e=>{
+    if(mode!==3&&!modal&&!e.target.closest('button,input,a')&&!musicStarted)activateMusic()
+  });
+  document.addEventListener('click',()=>{if(playing&&mode!==3)audioInit()},{capture:true});
   stage.addEventListener('pointerup',activateMusic);
   $('actions').addEventListener('click',activateMusic);
   window.addEventListener('keydown',e=>{if(!modal&&/^[1-4]$/.test(e.key))activateMusic()});
@@ -8362,11 +8368,11 @@ function syncSong(){
   if(!play)++bgRequest;
   if(play&&t.audio.paused){
     const request=++bgRequest;
-    audioInit();
+    if(context||navigator.userActivation?.hasBeenActive)audioInit();
     t.audio.play().catch(e=>{
       if(request!==bgRequest||currentSong()!==t||!t.audio.paused)return;
       if(e.name==='NotAllowedError'){
-        playing=false;musicStarted=false;bgMessage='请点播放音乐'
+        playing=false;musicStarted=false;bgMessage='请点播放音乐';toast('轻触画面开启音乐')
       }else{
         t.failed=true;bgMessage='音频不可用，请更换文件'
       }
