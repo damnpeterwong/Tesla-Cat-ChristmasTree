@@ -7317,42 +7317,113 @@ function rain(){
 }
 
 
-// Each whole pose is a separate full-body photograph. The anchor is the weight-bearing paw,
-// recorded in the source atlas. No articulated stretching of fur, limbs or faces.
-const rows=[
- ['posesA',0,411,[185,483,793,1090],[0,320,625,938,1254],405],
- ['posesA',411,828,[163,465,770,1073],[0,319,626,935,1254],822],
- ['posesA',829,1254,[190,490,794,1095],[0,317,618,938,1254],1247],
- ['posesB',0,416,[195,493,793,1091],[0,318,622,933,1254],407],
- ['posesB',416,838,[188,489,787,1091],[0,320,625,932,1254],825],
- ['posesB',838,1254,[183,478,790,1084],[0,327,631,935,1254],1243],
- ['posesC2',0,418,[202,495,782,1060],[0,334,636,924,1254],412],
- ['posesC2',418,834,[202,513,804,1091],[0,328,634,934,1254],828],
- ['posesC2',834,1254,[189,513,784,1090],[0,340,629,937,1254],1244]
-];
-const cues=[
- [0,0],[.67,2],[1.13,8],[1.46,1],[1.88,8],[2.08,1],[2.45,0],
- [2.84,2],[3.22,4],[3.59,2],[3.94,0],[4.20,2],[4.48,5],[4.81,3],[5.24,5],
- [5.53,3],[5.96,0],[6.34,4],[6.8,2],[7.21,4],[7.63,0],[7.94,5],[8.56,7],
- [8.97,5],[9.40,0],[9.7,6],[10.18,2],[10.54,6],[11.01,2],[11.31,6],[11.91,0],
- [12.23,6],[12.72,5],[13.01,7],[13.58,5],[13.98,7],[14.42,0],[14.71,8],
- [15.22,1],[15.61,8],[15.99,5],[16.28,3],[16.82,0]
-];
-function realDancer(i,x,y,step,p,t){
-  let n=0;while(n+1<cues.length&&t>=cues[n+1][0])n++;
-  let [start,id]=cues[n],next=cues[n+1]?.[0]||17.06;
-  const [source,sy,ey,anchor,bounds,floorY]=rows[id],image=$(source);
-  const flip=(id===1&&i%2===1)||(id===8&&i%2===0);
-  const g=ctx,toward=i%2?-1:1,phase=clamp((t-start)/(next-start)),jump=sin(PI*phase)**2;
-  const sz=step*(i===0?1.045:i===3?.965:1),scale=sz/(floorY-sy+1);
-  let travel=step*(id===1?.175*toward:id===8?.075*toward:.036*sin(p.wave*2));
-  let rise=step*((id===2?.096:.035)*jump+(id===1?.014:.004)*(1+cos(p.wave*4)));
-  g.save();g.translate(x+travel,y-rise);g.rotate(p.lean*(id===7?.17:.45)+sin(p.wave*2)*.034);
-  g.scale((flip?-1:1)*scale,scale);
-  if(image.naturalWidth)g.drawImage(image,bounds[i],sy,bounds[i+1]-bounds[i],ey-sy,bounds[i]-anchor[i],sy-floorY,bounds[i+1]-bounds[i],ey-sy);
-  g.restore()
+// Photo rig. All landmarks are in the original, transparent 1254px sheets.
+// Only build the individual pieces once, never read pixels back from the GPU.
+const wardrobe=[];
+function dress(id){
+  if(wardrobe[id])return wardrobe[id];
+  const a=$('posesA'),b=$('posesB'),c=$('posesC2');
+  if(!a.naturalWidth||!b.naturalWidth||!c.naturalWidth)return null;
+  const at=xs=>xs[id];
+  function piece(src,x,y,w,h,shape){
+    const layer=surface(w);layer.height=h;
+    const g=layer.getContext('2d');
+    g.translate(w/2,h/2);g.beginPath();
+    if(shape)shape(g);else g.ellipse(0,0,w*.5,h*.5,0,0,TAU);
+    g.clip();g.drawImage(src,-x,-y);
+    return layer
+  }
+  function cap(g){
+    g.moveTo(-78,-80);g.lineTo(78,-80);g.lineTo(78,14);
+    g.bezierCurveTo(72,55,33,65,0,67);
+    g.bezierCurveTo(-39,65,-73,54,-78,12);g.closePath()
+  }
+  const face=piece(a,at([180,482,785,1080]),75,156,148,cap);
+  const profile=piece(a,at([163,468,764,1069]),483,148,139,g=>{
+    g.moveTo(-74,-70);g.lineTo(74,-70);g.lineTo(74,12);
+    g.bezierCurveTo(66,58,31,61,-3,62);
+    g.bezierCurveTo(-48,58,-65,43,-74,30);g.closePath()
+  });
+  const body=piece(b,at([177,483,782,1083]),1050,158,212,g=>{
+    g.moveTo(-42,-104);g.quadraticCurveTo(-77,-88,-59,-35);
+    g.bezierCurveTo(-52,-5,-84,19,-64,76);
+    g.bezierCurveTo(-49,112,44,116,64,76);
+    g.bezierCurveTo(83,22,54,-5,60,-34);
+    g.quadraticCurveTo(76,-82,41,-104);g.closePath()
+  });
+  const shoulder=at([130,438,730,1014]),mitt=at([123,427,725,1009]);
+  const sleeve=piece(b,shoulder,109,37,85);
+  const wrist=piece(b,mitt+3,66,33,74);
+  const pad=piece(b,at([154,450,748,1043]),at([571,573,578,578]),53,55);
+  const fist=piece(a,at([234,537,845,1145]),at([975,981,981,979]),42,39);
+  const thigh=piece(c,at([246,541,842,1119]),312,57,102);
+  const shin=piece(a,at([211,511,810,1104]),349,39,78);
+  const foot=piece(a,at([211,508,811,1104]),390,45,26);
+  const sole=piece(a,at([136,437,757,1053]),1146,45,65);
+  const tail=piece(c,at([122,421,724,990]),368,84,78);
+  return wardrobe[id]={face,profile,body,sleeve,wrist,pad,fist,thigh,shin,foot,sole,tail}
 }
-
+function realDancer(i,x,y,step,p,t){
+  const g=ctx,outfit=dress(i);
+  if(!outfit)return;
+  const {hip,shoulder,drop,turn,nod,lf,rf,liftL,liftR,L,R}=p;
+  const size=step*[1.055,1.02,1.01,.988][i]/400;
+  const hy=-126+drop,sy=hy-138,roll=atan2(shoulder-hip,138);
+  const pivot=(x0,y0,ang=0)=>{g.save();g.translate(x0,y0);g.rotate(ang)};
+  const blit=(img,w,h)=>g.drawImage(img,-w/2,-h/2,w,h);
+  // Rounded ends overlap at a joint. Shorten the projection when the
+  // joint comes forward, retaining the diameter of the upper limb.
+  function bone(img,x0,y0,x1,y1,width,overlap,reverse=false){
+    const len=hypot(x1-x0,y1-y0);
+    pivot((x0+x1)/2,(y0+y1)/2,atan2(x0-x1,y1-y0)+(reverse?PI:0));
+    blit(img,width,len+overlap);g.restore()
+  }
+  g.save();g.translate(x+p.travel*size,y);g.scale(size,size);
+  const feet=[[-1,lf,liftL],[1,rf,liftR]].sort((a,b)=>a[2]-b[2]);
+  for(const [,fx,lift] of feet){
+    g.save();g.globalAlpha=clamp(.64-lift*.007,.08,.65);
+    disk(g,fx,1,26,'#070c1c',5);g.restore()
+  }
+  pivot(hip-59,hy+57,.3*sin(t*5.6+i));g.translate(-8,8);blit(outfit.tail,85,77);g.restore();
+  function leg([side,fx,lift]){
+    const hx=hip+side*29,fy=-13-lift,kick=smooth(25,80,lift);
+    const kx=mix(hx,fx,.46)+side*(5+drop*.34+kick*29)+turn*10;
+    const ky=mix(hy,fy,.46)-kick*28;
+    bone(outfit.thigh,hx,hy-13,kx,ky,69+kick*6,53);
+    bone(outfit.shin,kx,ky-7,fx,fy-4,43+kick*4,32);
+    pivot(fx,fy,side*lift*.004);
+    if(kick>.54)blit(outfit.sole,50,58);
+    else blit(outfit.foot,46,28);
+    g.restore()
+  }
+  leg(feet[0]);if(feet[1][2]<31)leg(feet[1]);
+  pivot(hip,hy,roll);g.translate(0,-73);g.scale(1-abs(turn)*.095,1);
+  blit(outfit.body,159,216);g.restore();
+  if(feet[1][2]>=31)leg(feet[1]);
+  // Head and arms share a shoulder girdle. The face can look at a partner
+  // independently of the torso and the feet remain planted during weight shifts.
+  pivot(shoulder,sy,roll);
+  function limb(side,hand){
+    const [px,py,ex,ey,pads,depth]=hand,ax=side*(47-abs(turn)*13)+turn*9;
+    const z=clamp(depth),size=1+.29*z;
+    bone(outfit.sleeve,ax,3,ex,ey,51+z*4,41,true);
+    bone(outfit.wrist,ex,ey,px,py,40+z*5,34,true);
+    pivot(px,py,atan2(px-ex,ey-py)*.68);
+    if(pads>.52)blit(outfit.pad,45*size,47*size);
+    else blit(outfit.fist,44*size,41*size);
+    g.restore()
+  }
+  const arms=[[-1,L],[1,R]].sort((a,b)=>a[1][5]-b[1][5]);
+  for(let [side,arm] of arms)if(arm[5]<0)limb(side,arm);
+  pivot(turn*19+nod*.35,-65+3*sin(p.phase+.35),nod*PI/180-roll*.44);
+  if(abs(turn)>.58){
+    if(turn<0)g.scale(-1,1);
+    blit(outfit.profile,160,151)
+  }else blit(outfit.face,156,148);
+  g.restore();
+  for(let [side,arm] of arms)if(arm[5]>=0)limb(side,arm);
+  g.restore();g.restore()
+}
 
 // The same 7.15-turn helix as garland() in the upstream tree, offset to clear the branch tips.
 const rails=[], gaps=2.24;
@@ -7365,20 +7436,27 @@ for(let j=0;j<=920;j++){
 function along(d){
   let a=0,b=rails.length-1;while(b-a>1){const m=(a+b)>>1;if(rails[m].d<=d)a=m;else b=m}
   let q=rails[a],p=rails[b],k=clamp((d-q.d)/(p.d-q.d));
-  return polar(mix(q.a,p.a,k),mix(q.r,p.r,k),mix(q.y,p.y,k))
+  const r=mix(q.r,p.r,k),p3=polar(mix(q.a,p.a,k),r,mix(q.y,p.y,k));
+  // Work in camera space. The same angle applies while dragging and during auto rotation.
+  p3.exposure=smooth(0,.30,p3.z/r);
+  return p3
 }
 function track(){
   const g=ctx,train=mode===2;
   if(!train&&gpu)return;
   g.save();g.lineJoin='round';g.lineCap='round';
   const pts=rails.map((r,j)=>{let p=polar(r.a,r.r-(train?0:1.13),r.y);return {...p,j}});
-  for(let front of [false,true]){
-    if(!train&&!front)continue;
-    g.globalAlpha=front?.96:.185;
+  {
+    g.globalAlpha=.96;
     let segs=[];
     for(let j=1;j<pts.length;j++){
-      const a=pts[j-1],b=pts[j];
-      if((b.z>=0)!==front)continue;
+      let a=pts[j-1],b=pts[j];
+      if(a.z<=0&&b.z<=0)continue;
+      if(a.z<=0||b.z<=0){
+        const f=a.z/(a.z-b.z);
+        const edge={x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),k:mix(a.k,b.k,f),j:j-.5,z:0};
+        if(a.z<=0)a=edge;else b=edge
+      }
       segs.push([a,b])
     }
     function beam(offset,size,col){
@@ -7402,7 +7480,13 @@ function carriage(i,p,ang){
   const g=ctx,img=$('ridesheet');
   const x=i%2?642:22,y=i>=2?622:0,sh=i>=2?632:621,bx=i%2?926:327;
   const k=2.48*p.k/620;
-  g.save();g.translate(p.x,p.y);g.rotate(ang+.013*sin(carTravel*2.4-i));g.globalAlpha=p.opacity;g.scale(k,k);
+  g.save();g.translate(p.x,p.y);
+  // Reveal the leading outside edge first. Keep fur and paint opaque throughout.
+  if(p.exposure<1){
+    const span=3.4*p.k,cut=span*(1-2*p.exposure);
+    g.beginPath();g.rect(p.x>=cx?cut:-span,-span,span-cut,2*span);g.clip()
+  }
+  g.rotate(ang+.013*sin(carTravel*2.4-i));g.scale(k,k);
   shine(g,0,-194,407,amber);
   if(img.naturalWidth)g.drawImage(img,x,y,590,sh,x-bx,-sh+5,590,sh);
   g.restore()
@@ -7413,84 +7497,181 @@ function train(){
   for(let i=0;i<4;i++){
     let d=start+i*gaps,p=along(d),b=along(d+.16),a=along(d-.16),angle=atan2(b.y-a.y,b.x-a.x);
     if(angle>PI/2)angle-=PI;if(angle<-PI/2)angle+=PI;
-    const side=abs(b.x-a.x)/(.32*p.k),z=clamp((p.z+1.4)/2.8);
-    p.opacity=.67+.33*z;
+    if(p.z<=0)continue;
+    const side=abs(b.x-a.x)/(.32*p.k);
     p.k*=.78+.22*clamp(side);
     cars.push({i,d,p,ang:clamp(angle,-.58,.58)})
   }
   g.save();
-  for(let i=1;i<4;i++){
-    let a=cars[i-1].p,b=cars[i].p;g.globalAlpha=min(a.opacity,b.opacity);
-    path(g,[a.x,a.y-.26*a.k,b.x,b.y-.26*b.k],null,'#ffb54f',.098*unit)
+  // No ghost links between two visible cars separated by a hidden carriage.
+  for(let i=1;i<cars.length;i++){
+    const prev=cars[i-1],next=cars[i];
+    if(next.i!==prev.i+1||min(prev.p.exposure,next.p.exposure)<.82)continue;
+    const link=[];
+    for(let j=0;j<=8;j++){
+      const q=along(mix(prev.d,next.d,j/8));
+      if(q.z<=0)break;
+      link.push(q.x,q.y-.26*q.k)
+    }
+    if(link.length===18)path(g,link,null,'#ffb54f',.098*unit)
   }g.restore();
   cars.sort((a,b)=>a.p.z-b.p.z).forEach(c=>carriage(c.i,c.p,c.ang));
   for(let i=1;i<16;i++){
-    let p=along(clamp(start+(u<L?-i*.27:gaps*3+i*.27),0,distanceOnRail));g.save();g.globalAlpha=(1-i/16)*.85;
+    let p=along(clamp(start+(u<L?-i*.27:gaps*3+i*.27),0,distanceOnRail));
+    if(p.z<=0)continue;
+    g.save();g.globalAlpha=(1-i/16)*.85*p.exposure;
     star(g,p.x,p.y-.3*unit+sin(clock*6+i)*unit*.16,unit*(.07+.06*cos(i)),4,.24,'#fff6c3');g.restore()
   }
 }
 
 
-// Pose timings are in seconds of the user-supplied video. Each key defines both paws,
-// lean, face direction, head tilt, foot spread and distance toward the partner.
-const keys=[
-  [0,-5,-38,6,-38,0,0,.02,2,0],
-  [.38,-8,-44,8,-44,-.13,0,-.07,9,0],
-  [.83,-21,-42,22,-42,.08,.22,.05,15,2],
-  [1.23,4,-41,35,-44,.14,.89,.09,10,8],
-  [1.67,22,-52,46,-54,.2,1,-.04,9,15],
-  [1.98,6,-40,32,-42,.08,1,-.13,11,9],
-  [2.2,24,-48,48,-52,.2,1,.06,14,15],
-  [2.48,-9,-42,24,-42,0,.54,.12,6,0],
-  [2.94,-18,-49,20,-45,-.13,.21,-.06,13,0],
-  [3.33,-17,-41,16,-42,.06,0,-.11,8,0],
-  [3.72,-20,-49,23,-38,.12,0,.1,14,0],
-  [4.13,-13,-37,15,-51,-.16,0,-.1,8,0],
-  [4.54,-32,-59,17,-32,.16,-.5,.11,18,0],
-  [4.96,-39,-81,18,-26,.21,-.58,-.07,21,0],
-  [5.3,-33,-58,24,-39,.08,-.4,-.15,11,0],
-  [5.68,-41,-79,16,-33,.19,-.78,.09,14,0],
-  [6.12,-33,-51,22,-29,-.13,.18,-.08,10,0],
-  [6.64,-10,-52,19,-26,-.13,.12,.16,13,0],
-  [7.06,-20,-24,10,-50,.11,-.1,-.04,15,0],
-  [7.45,-9,-52,22,-31,-.09,.11,-.1,8,0],
-  [7.94,-37,-34,38,-55,.18,.44,.11,15,0],
-  [8.31,-51,-47,33,-30,.13,.73,-.1,17,0],
-  [8.73,-29,-29,53,-44,-.14,-.33,.1,12,0],
-  [9.12,-48,-42,32,-58,.12,.2,.05,11,0],
-  [9.57,-31,-52,34,-56,-.06,0,-.07,6,0],
-  [10,-31,-59,31,-59,-.16,-.25,-.08,10,0],
-  [10.4,-34,-54,33,-60,.16,.34,.08,12,0],
-  [10.84,-33,-60,32,-56,-.17,-.38,-.11,15,0],
-  [11.25,-23,-28,29,-59,.09,.16,.12,7,0],
-  [11.67,-21,-22,31,-58,.18,.46,.08,12,0],
-  [12.08,-34,-58,27,-37,-.14,-.25,-.07,17,0],
-  [12.47,-30,-52,41,-52,.07,.1,.12,14,0],
-  [12.92,-43,-20,43,-68,-.14,.5,.04,18,0],
-  [13.33,-43,-22,43,-84,-.19,.57,.04,23,0],
-  [13.75,-38,-31,35,-63,-.08,.64,-.14,14,0],
-  [14.15,-38,-22,45,-79,-.18,.4,.08,19,0],
-  [14.57,-12,-38,22,-44,.11,.73,.11,7,5],
-  [15.02,7,-46,21,-54,.17,1,-.08,13,8],
-  [15.4,15,-47,38,-46,.08,1,.11,10,11],
-  [15.83,-17,-38,21,-40,.03,.23,-.1,14,0],
-  [16.23,-32,-64,31,-52,.18,-.58,.05,13,0],
-  [16.64,-46,-74,33,-59,.15,-.95,-.08,20,0],
-  [17.06,-5,-38,6,-38,0,0,.02,2,0]
-];
+// Times below are seconds in the portrait duet, not guesses from an average BPM.
+// Audio correlation puts frame zero at 0.711s on beatTime(). The landscape
+// reference supplies the opening, the open palm and the chin / cheek accents.
+// A hand target is [paw x,y, elbow x,y, pads facing out, depth towards viewer].
+// Coordinates are relative to the shoulder line, +y down.
+const score=(()=>{
+  const mirror=h=>[-h[0],h[1],-h[2],h[3],h[4],h[5]];
+  const chin=[-29,-13,-63,40,0,.46],cheek=[-52,-39,-70,27,0,.6],
+    pocket=[-54,99,-82,57,0,0],hang=[-74,117,-74,58,0,.1],
+    fist=[-62,-50,-73,12,0,.65],pump=[-47,55,-86,48,0,.2],
+    wide=[-151,6,-99,18,1,.18],flare=[-38,18,-107,4,0,.44],
+    shrug=[-107,-26,-98,28,1,.3],point=[-144,-91,-96,-43,1,.12],
+    out=[-156,-54,-101,-24,1,.14],palm=[-48,-57,-79,9,1,.96],
+    press=[-22,-8,-59,42,1,1],alt=[-39,-40,-80,14,1,.5],
+    fold=[-22,27,-74,46,0,.5],cross=[51,-41,-13,13,0,.62],
+    ear=[69,-55,96,0,1,.49],near=[46,-27,-5,22,0,.72],
+    long=[109,-18,44,-9,0,.65],extend=[149,-23,95,-5,0,.12],
+    low=[118,55,83,58,0,-.1],wave=[121,-69,84,-10,1,.35];
+  const m=mirror;
+  const records=[];
+  // foot positions, lifts, hips, shoulder line, swivel, head roll, compression.
+  // Only mirror the partner sections. The group points in unison for the finale.
+  function key(time,A,B,feet,body,paired=false,approach=0){
+    const [left,right,upL=0,upR=0]=feet,[hip,sh,turn,tilt,drop]=body;
+    const make=f=>[approach*f,hip*f,sh*f,turn*f,tilt*f,drop,
+      f===1?left:-right,f===1?right:-left,f===1?upL:upR,f===1?upR:upL,
+      ...(f===1?A:m(B)),...(f===1?B:m(A))];
+    records.push({time,duet:[make(1),make(paired?-1:1)]})
+  }
+  // Walk in, rolling the paws over each other, with a short double push.
+  key(-.78,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
+  key(-.53,near,extend,[-36,48,0,20],[-12,4,1,-6,8],true,-32);
+  key(-.34,[94,7,35,20,1,.68],extend,[-39,53],[-3,14,1,3,12],true,-27);
+  key(-.14,chin,low,[-33,44,19], [7,3,.94,-5,4],true,-20);
+  key(0,long,low,[-31,32],[0,4,1,3,8],true,-15);
+  key(.22,[94,29,33,37,0,.8],[105,-8,88,39,0,.02],[-38,46,0,21],[-10,-4,.92,5,14],true,-10);
+  key(.46,fold,wave,[-36,51],[-5,2,.95,-5,4],true,-3);
+  key(.68,[-21,87,-49,45,0,.3],extend,[-22,46,22],[13,6,.88,-9,11],true,7);
+  key(.86,[50,29,1,46,0,.62],[137,32,91,34,0,0],[-33,34],[-5,-6,.93,-4,13],true,13);
+  key(1.05,long,low,[-34,51,0,26],[-10,-13,.95,-5,2],true,19);
+  key(1.30,[97,-28,39,-7,0,.72],low,[-51,54],[-5,-12,.75,-6,12],true,26);
+  key(1.49,near,wave,[-58,55],[9,-17,.87,7,17],true,27);
+  key(1.69,[-15,-31,-51,24,0,.75],[108,-53,95,0,1,.33],[-31,53,29], [10,-12,.46,9,11],true,21);
+  key(1.88,pump,m(fist),[-28,36,0,10],[-5,4,.16,-7,7],false,0);
+  // Opposing fists and shoulders. Start narrow, then plant both feet wide.
+  key(2.04,pocket,m(fist),[-27,27],[-8,9,.1,-8,13]);
+  key(2.21,fold,m(pump),[-27,27],[3,-5,0,3,0]);
+  key(2.39,fist,m(pocket),[-30,29,0,10],[10,-13,-.17,10,10]);
+  key(2.61,cheek,m(hang),[-28,28],[7,-8,-.06,6,12]);
+  key(2.82,pump,m(fist),[-28,30,10],[-8,13,.13,-11,4]);
+  key(3.08,pocket,m(cheek),[-28,28],[-8,9,.01,-7,12]);
+  key(3.29,fold,m(fold),[-30,37,0,8],[3,-6,0,3,3]);
+  key(3.51,fist,m(pump),[-43,75,0,31],[-14,-22,-.12,10,5]);
+  key(3.74,cheek,m(pocket),[-72,77],[18,-14,-.1,9,16]);
+  key(3.97,pump,m(fist),[-74,76],[-19,13,.13,-10,6]);
+  key(4.19,pocket,m(cheek),[-75,77],[-16,7,.1,-6,16]);
+  key(4.40,fist,m(pump),[-76,76],[16,-12,-.16,11,5]);
+  key(4.61,cheek,m(pocket),[-77,74],[15,-7,-.09,6,14]);
+  key(4.81,pump,m(fold),[-77,75],[2,13,.13,-9,5]);
+  key(5.03,chin,m(pump),[-77,76],[-15,-4,-.13,10,10]);
+  // Eye-level wave, visibly turn the paw pads towards the viewer, reach forward.
+  key(5.23,alt,m(pocket),[-79,74],[-14,-6,0,7,16]);
+  key(5.47,palm,m(pocket),[-69,75],[-3,5,0,1,0]);
+  key(5.67,[-30,-42,-64,10,1,1],m(pocket),[-68,74],[8,-4,0,6,12]);
+  key(5.82,press,m(pocket),[-66,71],[13,-7,-.05,11,15]);
+  key(6.01,[-68,12,-92,47,1,.94],m(pocket),[-68,71],[6,-5,.08,7,9]);
+  key(6.17,[-123,5,-89,32,1,.54],m(pump),[-67,68],[-3,5,.22,4,2]);
+  // Partners lean together. On the two side steps, open the outside arm,
+  // close the feet, then change sides and let the head follow the hand.
+  key(6.27,out,m(chin),[-69,49,0,24],[-12,17,.69,10,7],true,13);
+  key(6.46,out,m(cheek),[-30,27],[-8,29,1,9,12],true,29);
+  key(6.70,[-151,-42,-104,-13,1,.18],m(chin),[-28,28,8],[3,36,.94,15,3],true,33);
+  key(6.93,out,m(cheek),[-28,28],[-8,31,.95,8,13],true,31);
+  key(7.16,shrug,m(chin),[-37,32,0,9],[-2,9,.61,5,2],true,19);
+  key(7.37,wide,m(wide),[-65,63,19,8],[6,0,.09,1,-4],true,6);
+  key(7.57,shrug,m(shrug),[-74,74],[5,-8,0,-6,16],true);
+  key(7.77,wide,m(cheek),[-61,58,0,19],[-13,9,.12,8,1],true);
+  key(8.02,[-159,-13,-104,5,1,.3],m(chin),[-28,28],[-22,10,.1,12,13],true,-18);
+  key(8.20,shrug,m(shrug),[-58,56,12,18],[-3,1,0,0,-6],true,-5);
+  key(8.43,chin,m(wide),[-77,77],[22,-11,-.14,-11,13],true);
+  key(8.61,cheek,m(out),[-73,66,6],[20,-5,-.15,-9,8],true);
+  key(8.81,shrug,m(shrug),[-33,30,10,6],[1,1,0,0,-5],true);
+  key(9.02,wide,m(wide),[-28,28],[0,2,0,5,11]);
+  // Elbows flare on the landing, fold under the chin on each crossing knee.
+  key(9.20,fold,m(fold),[-41,39,25,2],[8,3,.03,1,2]);
+  key(9.40,flare,m(flare),[-80,79],[2,-2,0,2,15]);
+  key(9.53,flare,m(flare),[-80,79],[0,2,0,-2,7]);
+  key(9.70,chin,m(chin),[-28,18,0,45],[-16,-21,.1,-5,-3]);
+  key(9.91,cheek,m(cheek),[-25,-13,0,83],[-22,-15,.16,-10,6]);
+  key(10.06,chin,m(chin),[-28,8,0,68],[-18,-12,.12,-5,7]);
+  key(10.22,fold,m(fold),[-55,54,8,22],[-4,2,0,0,-6]);
+  key(10.38,flare,m(flare),[-81,81],[2,1,0,1,17]);
+  key(10.51,flare,m(flare),[-81,81],[0,-2,0,2,8]);
+  key(10.71,chin,m(chin),[-12,29,48],[19,23,-.12,7,-2]);
+  key(10.87,cheek,m(cheek),[12,26,83],[22,15,-.16,10,8]);
+  key(11.03,fist,m(chin),[-6,29,66],[18,11,-.23,6,5]);
+  // The diagonal is held across several different steps, with both pairs
+  // looking the same way. Finish by meeting both paws beside one cheek.
+  key(11.22,point,m(chin),[-73,59,10],[-5,-14,-.89,-6,1]);
+  key(11.46,point,m(cheek),[-74,63],[-7,-20,-1,-10,13]);
+  key(11.67,[-139,-99,-95,-47,1,.21],m(chin),[-49,48,0,37],[-20,-9,-.91,-9,0]);
+  key(11.86,point,m(chin),[-30,32],[8,3,-.92,-6,18]);
+  key(12.09,point,m(fold),[-56,32,34],[15,0,-.67,-6,4]);
+  key(12.31,point,m(fold),[-65,62],[-10,-10,-.32,-7,13]);
+  key(12.52,[-145,-79,-95,-36,1,.2],m(chin),[-41,38,0,21],[-13,-3,-.19,-6,2]);
+  key(12.73,point,m(fold),[-28,28],[0,0,-.24,-4,12]);
+  key(12.95,shrug,m(shrug),[-28,28],[0,0,0,3,2]);
+  key(13.16,cheek,m(cheek),[-28,28],[3,0,0,-3,11]);
+  key(13.43,chin,m(chin),[-28,28],[0,0,0,2,1]);
+  key(13.60,[-23,-16,-54,42,0,.49],[23,-16,54,42,0,.49],[-28,28],[0,0,0,-4,13]);
+  key(13.78,fold,ear,[-28,28],[2,3,.1,5,4]);
+  key(13.95,cross,ear,[-28,28],[-5,6,.1,12,9]);
+  key(14.22,[49,-42,-11,12,0,.61],[75,-52,96,6,0,.35],[-29,28],[-6,4,.08,17,2]);
+  key(14.52,cross,ear,[-30,29],[-5,6,.13,14,11]);
+  key(14.76,[44,-33,-12,16,0,.59],[78,-40,92,10,0,.24],[-29,28],[-5,6,.14,10,4]);
+  key(14.94,fold,m(chin),[-40,29,17],[13,-4,-.3,-1,12]);
+  key(15.12,[-85,-49,-72,4,1,.66],m(chin),[-66,44,0,5],[8,-12,-.72,-6,8]);
+  key(15.33,point,m(cheek),[-69,62],[-10,-23,-1,-12,16]);
+  key(15.58,point,m(chin),[-66,62,0,13],[-7,-11,-.86,-7,2]);
+  key(15.81,[-141,-96,-94,-45,1,.2],m(chin),[-68,61],[-7,-19,-.88,-9,14]);
+  key(16.05,point,m(chin),[-67,61],[-4,-10,-.81,-5,4]);
+  key(16.17,out,m(fold),[-48,39,5,13],[-2,-8,-.4,-4,2]);
+  key(16.28,fold,m(fold),[-30,28],[0,0,0,1,8],true,-16);
+  key(16.35,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
+  return records
+})();
 function pose(t,i){
-  let j=1;while(j<keys.length-1&&keys[j][0]<t)j++;
-  const a=keys[j-1],b=keys[j],k=smooth(a[0],b[0],t);
-  const [sec,lx,ly,rx,ry,lean,turn,tilt,step,inward]=a.map((v,n)=>mix(v,b[n],k));
-  const pair=smooth(.6,1.17,t)*(1-smooth(2.42,2.97,t))+smooth(14.16,14.65,t)*(1-smooth(15.52,15.83,t));
-  const m=(i%2?pair:0),sign=1-m*2,phase=t*TAU/1.6667,beat=sin(phase*2);
-  let amp=(t>9.45&&t<11.45?18:t>2.55&&t<4.5?13:6);
-  return {arms:[mix(lx,-rx,m),mix(ly,ry,m)+2*beat,mix(rx,-lx,m),mix(ry,ly,m)+2*beat],turn:sign*turn,lean:sign*lean+.038*beat,tilt:tilt*sign+.043*cos(phase*2+i*.13),
-    bop:3.6+3.6*sin(phase*4-1.1),wave:phase,step,left:amp*max(0,beat),right:amp*max(0,-beat),shift:inward*(i%2?-1:1)+3*beat,blink:cos(t*2.74+i*.65)>.989,smile:beat>.27||t>14.3}
+  const sec=t-.711,partner=i%2;
+  let j=1;while(j<score.length-1&&score[j].time<sec)j++;
+  const lo=score[j-1],hi=score[j],dur=hi.time-lo.time,u=clamp((sec-lo.time)/dur);
+  const a=lo.duet[partner],b=hi.duet[partner];
+  const pre=score[max(0,j-2)].duet[partner],post=score[min(j+1,score.length-1)].duet[partner];
+  // Cubic interpolation with limited tangents. A hold must stay still, and
+  // a planted foot must never sink below the stage between two contacts.
+  const tangent=(v,w)=>v*w<=0?0:2*v*w/(v+w);
+  const frame=a.map((x,k)=>{
+    const dx=b[k]-x;
+    return x+dx*u*u*(3-2*u)+u*(1-u)*((1-u)*tangent(x-pre[k],dx)-u*tangent(dx,post[k]-b[k]))
+  });
+  const [travel,hip,shoulder,turn,nod,drop,lf,rf,liftL,liftR]=frame;
+  const phase=TAU*(sec+.04)/.428;
+  return {travel,hip,shoulder,turn,nod:nod+1.8*cos(phase+i*.16),drop,lf,rf,liftL,liftR,
+    L:frame.slice(10,16),R:frame.slice(16),phase}
 }
 function beatTime(){return mod((sound.getAttribute('src')&&!silent?sound.currentTime:local)+delay+(custom?0:.069),17.059)}
 function dance(){
-  const g=ctx,t=beatTime(),bounce=.5+.5*cos(t*TAU/.417);
+  const g=ctx,t=beatTime(),bounce=.5+.5*cos((t-.671)*TAU/.428);
   const step=min(w*(tall?.237:.211),h*.362),sz=step/124,base=h*(tall?.711:.779);
   g.save();g.fillStyle='#03062260';g.fillRect(0,0,w,h);
   g.globalCompositeOperation='lighter';
