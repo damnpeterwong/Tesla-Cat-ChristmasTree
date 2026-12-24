@@ -1,6 +1,6 @@
 # Aurora Noël · 四猫圣诞夜
 
-[打开体验页](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/) · [轻量模式](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/?lite) · [圣诞开场](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/?intro)
+[打开体验页](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/) · [四猫舞团](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/?dance) · [轻量模式](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/?lite) · [圣诞开场](https://damnpeterwong.github.io/Tesla-Cat-ChristmasTree/?intro)
 
 基于 [@wdaaaa 的 Aurora Noël 极光圣诞树](https://github.com/wdaaaa/aurora-noel) 改编。个人非商业作品，车机请在驻车时使用。
 
@@ -9,7 +9,8 @@
 - 轻触树上的单猫照片看大图，滑动旋转，双指缩放。按住空白处让星光散开。
 - 猫猫雨有三档密度，点一下接住照片。
 - 四节黄车厢沿螺旋灯带运行，逐节判断前后位置。转到树背后时隐藏车厢、连杆和尾迹，绕回正面再从树边露出。触碰车速按钮换挡。
-- 群舞结合两段参考视频，四只写实猫咪两两相向伸爪，转身换拳、亮掌、开合步、交叉抬膝，最后一起斜指和贴脸。头部、肩肘、前爪、重心和脚步按原声音轨的播放时间联动。保留约 17 秒的附件原声，支持重跳、静音和微调起拍。可在设置中选取自己的音视频。
+- 四猫群舞以竖屏双人舞的走位和节奏为主，结合横屏版的推掌与贴脸。根据视频手工标注姿势，用三维关节驱动头部、肩肘、前爪、身体和脚步。音轨来自原视频的 16.99 秒节选。支持暂停、继续、重跳、静音和起拍微调。可在设置中另选本地音视频。
+- 通过 ?dance 直接打开舞台，点「开始跳舞」播放。浏览器不支持 WebGL 2 或三维舞台初始化失败时会回退至轻量画布。
 
 ## 原版功能
 
