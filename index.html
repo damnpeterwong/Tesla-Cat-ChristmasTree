@@ -136,7 +136,7 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 </head>
 <body data-mode="0">
 <canvas id="sky"></canvas><div id="webgl" hidden></div>
-<canvas id="stage" aria-label="四猫圣诞树互动场景"></canvas><div class="shade"></div>
+<canvas id="stage" aria-label="四猫圣诞树互动场景"></canvas><canvas id="dancers" hidden aria-hidden="true" style="pointer-events:none"></canvas><div class="shade"></div>
 <header><div class="mark"><svg class="em" viewBox="0 0 40 40"><path d="M5 23Q3 18 5 8Q7 6 15 13Q21 11 26 13Q34 6 35 8Q37 19 35 23C36 37 4 37 5 23Z"/><path d="M12 21v2m16-2v2m-10 2q2 3 4 0M20 1q0 6 5 6-5 0-5 5 0-5-5-5 5 0 5-6Z"/></svg>MIND A DAY</div>
 <div class="tools"><button class="circle" id="workshop" aria-label="圣诞布置与原版功能" title="圣诞布置与原版功能"></button><button class="circle" id="bgBtn" aria-label="播放音乐"></button><button class="circle" id="volume" hidden aria-label="切换声音"></button><button class="circle" id="pause" aria-label="暂停"></button><button class="circle" id="full" aria-label="切换全屏"></button><button class="circle" id="info" aria-label="玩法与设置"></button></div></header>
 <main><div class="kicker" id="kicker">CHRISTMAS EDITION</div><h1 id="title">Aurora<br> <i>Noël</i></h1><div class="sub" id="subtitle">四猫圣诞夜</div><div id="countdown"></div><div id="wish"></div><div id="hint" class="hint"></div><div id="actions"></div><div id="track" hidden><div id="progressbar"></div></div></main>
@@ -7212,6 +7212,7 @@ async function mount(){
     for(const name of ['OrbitControls','RoomEnvironment','Pass','CopyShader','LuminosityHighPassShader','OutputShader','ShaderPass','MaskPass','OutputPass','UnrealBloomPass','EffectComposer'])add(name,name);
     for(let name of ['tree','sky','gallery'])map["'./"+name+"'"]="'"+blob(name,map)+"'";
     const {createWorld}=await import(blob('scene',map));
+    if(params.has('studio'))danceKit=await import(three);
     const host=$('webgl');host.hidden=false;
     let delta=0;
     const setup={
@@ -7395,19 +7396,19 @@ function realDancer(i,x,y,step,p,t){
     blit(img,width,len+overlap);g.restore()
   }
   g.save();g.translate(x+p.travel*size,y);g.scale(size,size);
-  const feet=[[-1,lf,liftL],[1,rf,liftR]].sort((a,b)=>a[2]-b[2]);
+  const feet=[[-1,lf,liftL,p.tuckL],[1,rf,liftR,p.tuckR]].sort((a,b)=>(a[2]-90*a[3])-(b[2]-90*b[3]));
   for(const [,fx,lift] of feet){
     g.save();g.globalAlpha=clamp(.64-lift*.007,.08,.65);
     disk(g,fx,1,26,'#070c1c',5);g.restore()
   }
-  pivot(hip-51,hy+52,.38*sin(t*5.6+i));g.translate(-16,10);blit(outfit.tail,92,86);g.restore();
-  function leg([side,fx,lift]){
-    const hx=hip+side*29,fy=-13-lift,kick=smooth(25,80,lift);
+  pivot(hip-51,hy+52,.38*sin(p.cycle*15+i));g.translate(-16,10);blit(outfit.tail,92,86);g.restore();
+  function leg([side,fx,lift,tuck]){
+    const hx=hip+side*29,fy=-13-lift,kick=smooth(25,80,lift)*(1-tuck);
     const kx=mix(hx,fx,.46)+side*(5+drop*.34+kick*29)+turn*10;
     const ky=mix(hy,fy,.46)-kick*28;
     bone(outfit.thigh,hx,hy-13,kx,ky,72+kick*6,62);
     bone(outfit.shin,kx,ky-9,fx,fy-3,49+kick*4,40);
-    pivot(fx,fy,side*lift*.004);
+    pivot(fx,fy,side*(lift*.004+tuck*.29));
     blit(outfit.foot,48,30);
     if(kick>0){
       g.globalAlpha=kick;
@@ -7438,10 +7439,7 @@ function realDancer(i,x,y,step,p,t){
   const arms=[[-1,L],[1,R]].sort((a,b)=>a[1][5]-b[1][5]);
   for(let [side,arm] of arms)if(arm[5]<0)limb(side,arm);
   pivot(turn*19+nod*.35,-65+3*sin(p.phase+.35),nod*PI/180-roll*.44);
-  if(abs(turn)>.58){
-    if(turn<0)g.scale(-1,1);
-    blit(outfit.profile,160,151)
-  }else blit(outfit.face,156,148);
+  blit(outfit.face,156,148);
   g.restore();
   for(let [side,arm] of arms)if(arm[5]>=0)limb(side,arm);
   g.restore();g.restore()
@@ -7608,8 +7606,8 @@ const score=(()=>{
     records.push({time,duet:[make(1),make(paired?-1:1)]})
   }
   // Walk in, rolling the paws over each other, with a short double push.
-  key(-.78,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
-  key(-.53,near,extend,[-36,48,0,20],[-12,4,1,-6,8],true,-32);
+  key(-.642,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
+  key(-.49,near,extend,[-36,48,0,20],[-12,4,1,-6,8],true,-32);
   key(-.34,[94,7,35,20,1,.68],extend,[-39,53],[-3,14,1,3,12],true,-27);
   key(-.14,chin,low,[-33,44,19], [7,3,.94,-5,4],true,-20);
   key(0,long,low,[-31,32],[0,4,1,3,8],true,-15);
@@ -7644,7 +7642,7 @@ const score=(()=>{
   key(5.67,[-30,-42,-64,10,1,1],m(pocket),[-68,74],[8,-4,0,6,12]);
   key(5.82,press,m(pocket),[-66,71],[13,-7,-.05,11,15]);
   key(6.01,[-68,12,-92,47,1,.94],m(pocket),[-68,71],[6,-5,.08,7,9]);
-  key(6.17,[-123,5,-89,32,1,.54],m(pump),[-67,68],[-3,5,.22,4,2]);
+  key(6.17,[-123,5,-89,32,1,.54],m(pump),[-67,68],[-3,5,.22,4,2],true);
   // Partners lean together. On the two side steps, open the outside arm,
   // close the feet, then change sides and let the head follow the hand.
   key(6.27,out,m(chin),[-69,49,0,24],[-12,17,.69,10,7],true,13);
@@ -7661,30 +7659,42 @@ const score=(()=>{
   key(8.61,cheek,m(out),[-73,66,6],[20,-5,-.15,-9,8],true);
   key(8.81,shrug,m(shrug),[-33,30,10,6],[1,1,0,0,-5],true);
   key(9.02,wide,m(wide),[-28,28],[0,2,0,5,11]);
-  // Elbows flare on the landing, fold under the chin on each crossing knee.
-  key(9.20,fold,m(fold),[-41,39,25,2],[8,3,.03,1,2]);
-  key(9.40,flare,m(flare),[-80,79],[2,-2,0,2,15]);
-  key(9.53,flare,m(flare),[-80,79],[0,2,0,-2,7]);
-  key(9.70,chin,m(chin),[-28,18,0,45],[-16,-21,.1,-5,-3]);
-  key(9.91,cheek,m(cheek),[-25,-13,0,83],[-22,-15,.16,-10,6]);
-  key(10.06,chin,m(chin),[-28,8,0,68],[-18,-12,.12,-5,7]);
-  key(10.22,fold,m(fold),[-55,54,8,22],[-4,2,0,0,-6]);
-  key(10.38,flare,m(flare),[-81,81],[2,1,0,1,17]);
-  key(10.51,flare,m(flare),[-81,81],[0,-2,0,2,8]);
-  key(10.71,chin,m(chin),[-12,29,48],[19,23,-.12,7,-2]);
-  key(10.87,cheek,m(cheek),[12,26,83],[22,15,-.16,10,8]);
-  key(11.03,fist,m(chin),[-6,29,66],[18,11,-.23,6,5]);
-  // The diagonal is held across several different steps, with both pairs
-  // looking the same way. Finish by meeting both paws beside one cheek.
-  key(11.22,point,m(chin),[-73,59,10],[-5,-14,-.89,-6,1]);
-  key(11.46,point,m(cheek),[-74,63],[-7,-20,-1,-10,13]);
-  key(11.67,[-139,-99,-95,-47,1,.21],m(chin),[-49,48,0,37],[-20,-9,-.91,-9,0]);
-  key(11.86,point,m(chin),[-30,32],[8,3,-.92,-6,18]);
-  key(12.09,point,m(fold),[-56,32,34],[15,0,-.67,-6,4]);
-  key(12.31,point,m(fold),[-65,62],[-10,-10,-.32,-7,13]);
-  key(12.52,[-145,-79,-95,-36,1,.2],m(chin),[-41,38,0,21],[-13,-3,-.19,-6,2]);
-  key(12.73,point,m(fold),[-28,28],[0,0,-.24,-4,12]);
-  key(12.95,shrug,m(shrug),[-28,28],[0,0,0,3,2]);
+  // In the two back-crosses the ankle passes behind the supporting leg,
+  // not up in front of the stomach. Land, transfer weight, tuck, rebound.
+  key(9.17,fold,m(fold),[-32,31,18,0],[8,5,.05,-3,1]);
+  key(9.29,flare,m(flare),[-63,65,17,14],[0,0,0,1,-7]);
+  key(9.39,flare,m(flare),[-76,77],[0,0,0,0,13]);
+  key(9.51,flare,m(flare),[-76,77],[-5,-9,0,0,17]);
+  key(9.60,fold,m(fold),[-48,49,10,14],[-11,-16,.04,-1,-3]);
+  key(9.71,chin,m(chin),[-23,5,0,22],[-14,-12,.09,5,5]);
+  key(9.80,cheek,m(cheek),[-23,-42,0,18],[-19,-6,.12,7,10]);
+  key(9.91,[-44,-26,-62,32,0,.44],[44,-26,62,32,0,.44],[-23,-65,0,9],[-20,-3,.12,9,17]);
+  key(10.00,chin,m(chin),[-23,-48,0,18],[-18,-6,.09,4,10]);
+  key(10.10,fold,m(fold),[-23,16,0,27],[-13,-9,.03,-2,3]);
+  key(10.22,flare,m(flare),[-53,55,12,16],[0,-3,0,0,-8]);
+  key(10.32,flare,m(flare),[-76,76],[1,1,0,0,12]);
+  key(10.42,flare,m(flare),[-76,76],[5,8,0,3,16]);
+  key(10.52,fold,m(fold),[-45,49,18,9],[11,16,-.04,-1,-3]);
+  key(10.63,chin,m(chin),[-4,23,23],[14,12,-.09,-6,5]);
+  key(10.74,cheek,m(cheek),[47,23,18],[19,6,-.13,-9,10]);
+  key(10.84,[-44,-26,-62,32,0,.44],[44,-26,62,32,0,.44],[65,23,9],[20,2,-.13,-11,17]);
+  key(10.94,chin,m(chin),[40,23,19],[17,7,-.12,-7,8]);
+  key(11.04,fist,m(chin),[-27,23,25],[10,6,-.34,-5,2]);
+  // On the diagonal both paws reach up to the left on the second pulse.
+  // The rear foot closes in as the dancer turns, then the inside paw retracts.
+  key(11.19,point,m(chin),[-70,42,7,12],[-4,-12,-.78,-4,-3]);
+  key(11.34,point,m(cheek),[-72,52],[-9,-17,-.95,-7,12]);
+  key(11.49,point,[4,-50,41,0,0,.59],[-72,37,0,17],[-12,-11,-1,-4,3]);
+  key(11.61,[-143,-98,-97,-47,1,.2],[-74,-75,-19,-21,1,.81],[-72,0,0,32],[-22,0,-1,-8,7]);
+  key(11.80,[-145,-86,-100,-38,1,.22],[-91,-53,-25,-6,1,.76],[-72,-19,0,16],[-32,-1,-1,-6,18]);
+  key(11.91,[-146,-78,-99,-34,1,.22],[-85,-51,-23,-5,1,.72],[-72,-10,0,13],[-24,1,-.96,-6,21]);
+  key(12.03,point,[-15,-28,34,20,0,.67],[-72,30,0,26],[-17,-9,-.76,-4,5]);
+  key(12.24,point,m(fold),[-72,56],[-11,-8,-.51,-6,12]);
+  key(12.43,point,m(chin),[-42,56,23],[4,10,-.34,-8,2]);
+  key(12.62,[-144,-86,-96,-40,1,.2],m(fold),[-10,51],[12,13,-.25,-7,11]);
+  key(12.75,point,m(fold),[-17,42,0,12],[7,4,-.23,-4,4]);
+  key(12.90,[-91,-85,-93,-22,1,.5],m(chin),[-28,28],[0,1,-.06,5,7]);
+  key(13.03,shrug,m(shrug),[-28,28],[0,1,0,2,4]);
   key(13.16,cheek,m(cheek),[-28,28],[3,0,0,-3,11]);
   key(13.43,chin,m(chin),[-28,28],[0,0,0,2,1]);
   key(13.60,[-23,-16,-54,42,0,.49],[23,-16,54,42,0,.49],[-28,28],[0,0,0,-4,13]);
@@ -7692,16 +7702,18 @@ const score=(()=>{
   key(13.95,cross,ear,[-28,28],[-5,6,.1,12,9]);
   key(14.22,[49,-42,-11,12,0,.61],[75,-52,96,6,0,.35],[-29,28],[-6,4,.08,17,2]);
   key(14.52,cross,ear,[-30,29],[-5,6,.13,14,11]);
-  key(14.76,[44,-33,-12,16,0,.59],[78,-40,92,10,0,.24],[-29,28],[-5,6,.14,10,4]);
-  key(14.94,fold,m(chin),[-40,29,17],[13,-4,-.3,-1,12]);
-  key(15.12,[-85,-49,-72,4,1,.66],m(chin),[-66,44,0,5],[8,-12,-.72,-6,8]);
-  key(15.33,point,m(cheek),[-69,62],[-10,-23,-1,-12,16]);
-  key(15.58,point,m(chin),[-66,62,0,13],[-7,-11,-.86,-7,2]);
-  key(15.81,[-141,-96,-94,-45,1,.2],m(chin),[-68,61],[-7,-19,-.88,-9,14]);
-  key(16.05,point,m(chin),[-67,61],[-4,-10,-.81,-5,4]);
-  key(16.17,out,m(fold),[-48,39,5,13],[-2,-8,-.4,-4,2]);
-  key(16.28,fold,m(fold),[-30,28],[0,0,0,1,8],true,-16);
-  key(16.35,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
+  key(14.70,[41,-29,-14,19,0,.59],[79,-40,94,9,1,.24],[-29,28],[-5,6,.14,11,5]);
+  key(14.84,[-43,33,-89,5,0,.58],[71,-27,97,15,1,.33],[-30,28],[7,5,.03,4,12]);
+  key(14.98,[-74,9,-102,-5,0,.63],m(chin),[-50,28,23],[12,-2,-.09,2,6]);
+  key(15.10,[-106,-52,-82,-6,1,.56],m(chin),[-58,28],[9,-10,-.22,-3,9]);
+  key(15.27,point,m(chin),[-58,28],[-9,-19,-.27,-8,13]);
+  key(15.46,[-146,-83,-95,-41,1,.22],m(fold),[-58,28],[-13,-11,-.17,-4,4]);
+  key(15.69,point,m(fold),[-58,28],[-10,-16,-.13,-9,12]);
+  key(15.88,point,m(chin),[-58,28],[-9,-11,-.16,-6,3]);
+  key(16.01,point,m(chin),[-58,28],[-9,-13,-.12,-5,11]);
+  key(16.14,[-105,-42,-72,10,1,.33],m(fold),[-54,32,0,13],[-3,-7,-.01,-2,2]);
+  key(16.25,fold,m(fold),[-38,31,10,6],[0,1,.33,2,-2],true,-21);
+  key(16.348,fold,m(fold),[-30,28],[0,6,.76,4,3],true,-35);
   return records
 })();
 function pose(t,i){
@@ -7718,37 +7730,300 @@ function pose(t,i){
     return x+dx*u*u*(3-2*u)+u*(1-u)*((1-u)*tangent(x-pre[k],dx)-u*tangent(dx,post[k]-b[k]))
   });
   const [travel,hip,shoulder,turn,nod,drop,lf,rf,liftL,liftR]=frame;
-  const phase=TAU*(sec+.04)/.428;
-  return {travel,hip,shoulder,turn,nod:nod+1.8*cos(phase+i*.16),drop,lf,rf,liftL,liftR,
-    L:frame.slice(10,16),R:frame.slice(16),phase}
+  const cycle=TAU*(t-.069)/16.99,phase=cycle*40-TAU*.602/.428;
+  const tuckR=smooth(9.51,9.74,sec)*(1-smooth(10.06,10.23,sec));
+  const tuckL=smooth(10.42,10.64,sec)*(1-smooth(10.96,11.13,sec));
+  return {travel,hip,shoulder,turn,nod:nod+1.6*cos(phase+i*.16),drop,lf,rf,liftL,liftR,
+    L:frame.slice(10,16),R:frame.slice(16),phase,cycle,tuckL,tuckR}
 }
-function beatTime(){return mod((sound.getAttribute('src')&&!silent?sound.currentTime:local)+delay+(custom?0:.069),17.059)}
+function beatTime(){
+  const t=(sound.getAttribute('src')&&!silent?sound.currentTime:local)+delay;
+  return custom?mod(t,17.05):.069+mod(t,16.99)
+}
+// A single articulated model in stage coordinates, projected with an orthographic
+// camera. All four cats use the same skeleton but different atlas coordinates.
+// In these functions x points right, y points down and z points toward the viewer.
+let danceKit,company;
+function createCompany(T){
+  const canvas=$('dancers'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1000,1000,455,-75,1,1800);
+  cam.position.z=900;
+  renderer.setClearColor(0,0);
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+  const blend=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)];
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const len=a=>sqrt(dot(a,a)),normal=a=>mul(a,1/max(.00001,len(a)));
+  function batch(src){
+    const map=new T.Texture($(src));map.colorSpace=T.SRGBColorSpace;map.needsUpdate=true;
+    const geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,alphaTest:.43});
+    const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
+    const buffer=new T.InterleavedBuffer(new Float32Array(8*20000),8).setUsage(T.DynamicDrawUsage);
+    for(const [name,size,offset] of [['position',3,0],['uv',2,3],['color',3,5]])
+      geo.setAttribute(name,new T.InterleavedBufferAttribute(buffer,size,offset));
+    const indices=new Uint16Array(110000);
+    const index=new T.BufferAttribute(indices,1);geo.setIndex(index);
+    let n=0,count=0,ready=false;
+    return {
+      begin(){n=0;count=0},
+      grid(nx,ny){
+        // Topology is fixed for the entire choreography.
+        if(!ready)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+          const a=n+j*(nx+1)+i,b=a+nx+1;
+          indices[count++]=a;indices[count++]=b;indices[count++]=a+1;
+          indices[count++]=a+1;indices[count++]=b;indices[count++]=b+1
+        }
+      },
+      put(v,x,y,light=1){
+        const data=buffer.array;let j=8*n++;
+        data[j++]=originX+v[0]*scale;data[j++]=-originY-v[1]*scale;data[j++]=v[2]*scale;
+        data[j++]=x/1254;data[j++]=1-y/1254;
+        data[j++]=light;data[j++]=light;data[j]=light
+      },
+      finish(){
+        if(!ready){if(count>indices.length||8*n>buffer.array.length)throw Error('Stage mesh capacity');
+          geo.setDrawRange(0,count);ready=true}
+        buffer.clearUpdateRanges();buffer.addUpdateRange(0,n*8);buffer.needsUpdate=true
+      }
+    }
+  }
+  let originX=0,originY=0,scale=1;
+  const A=batch('posesA'),B=batch('posesB'),C=batch('posesC2'),batches=[A,B,C];
+  // Build a continuous skin along a bent limb. Carry an orthogonal frame
+  // along its length, rather than turning two independent pieces at the elbow.
+  function tube(a,b,c,widths,tex){
+    const N=14,S=12,points=[],rings=[.04,.74,.96,1,1,1,1,1,1,1,1,1,.96,.7,.04];
+    const start=add(a,mul(normal(sub(a,b)),widths[0]*.84));
+    const end=add(c,mul(normal(sub(c,b)),widths[2]*.67));
+    const ab=blend(a,b,.64),bc=blend(b,c,.36);
+    for(let j=0;j<=N;j++){
+      const t=j/N;
+      if(t<=.34)points.push(blend(start,ab,t/.34));
+      else if(t>=.66)points.push(blend(bc,end,(t-.66)/.34));
+      else{const f=(t-.34)/.32;points.push(blend(blend(ab,b,f),blend(b,bc,f),f))}
+    }
+    B.grid(S,N);
+    let axis;
+    for(let j=0;j<=N;j++){
+      const t=j/N,d=normal(sub(points[min(j+1,N)],points[max(0,j-1)]));
+      if(!axis)axis=abs(d[2])<.92?[0,0,1]:[0,1,0];
+      let x=cross(d,axis);
+      if(len(x)<.01)x=cross(d,[1,0,0]);
+      x=normal(x);axis=normal(cross(x,d));
+      const r=(t<.5?mix(widths[0],widths[1],2*t):mix(widths[1],widths[2],2*t-1))*rings[j];
+      const [tx,ty,tw,shade]=tex(t);
+      for(let k=0;k<=S;k++){
+        const arc=k*TAU/S,dir=add(mul(x,cos(arc)),mul(axis,sin(arc)));
+        const light=clamp(.78+.26*dir[2]-.19*dir[1]-.085*dir[0],.48,1.13)*shade;
+        B.put(add(points[j],mul(dir,r)),tx+tw*dir[0],ty-4*dir[1],light)
+      }
+    }
+  }
+  // Rounded paw tips use the real toe and pad markings from the photographs.
+  function paw(batch,at,w,h,z,tx,ty,sx,sy,roll,shade=1){
+    const N=5,S=14;batch.grid(S,N);
+    const co=cos(roll),si=sin(roll);
+    for(let j=0;j<=N;j++){
+      const e=PI*.5*j/N,r=sin(e);
+      for(let k=0;k<=S;k++){
+        const u=cos(TAU*k/S)*r,v=sin(TAU*k/S)*r;
+        batch.put(add(at,[u*w*co-v*h*si,u*w*si+v*h*co,z*cos(e)]),
+          tx+sx*u,ty+sy*v,(.77+.30*cos(e)-.12*v)*shade)
+      }
+    }
+  }
+  // Fit bones only at the marked poses. Interpolating elbow poles while a
+  // wrist crosses the chest can flip the elbow in a single frame. Instead,
+  // smooth the two unit directions in shoulder space before playback.
+  function aim(side,turn,hand){
+      const [px,py,ex,ey,pads,depth]=hand;
+      const upper=68,lower=65,ca=cos(turn*.56),sa=sin(turn*.56);
+      const root=[side*46*ca+sa*28,3,29*ca-side*46*sa];
+      const inFront=1-smooth(45,109,abs(px));
+      const z=depth<0?26:mix(34+depth*50,84+depth*25,inFront);
+      const goal=[px,py,z];
+      // Constrain the elbow using the two bone lengths and a pole towards
+      // the observed elbow. A positive depth reaches towards the viewer.
+      const diff=sub(goal,root),d=clamp(len(diff),14,upper+lower-.2);
+      const direction=normal(diff),tip=add(root,mul(direction,d));
+      const targetElbow=[ex,ey,48+depth*15];
+      const delta=sub(targetElbow,root);
+      const axis=sub(delta,mul(direction,dot(delta,direction)));
+      const drive=add(axis,[side*9,9,-3]);
+      const pole=normal(sub(drive,mul(direction,dot(direction,drive))));
+      const arc=(d*d+upper*upper-lower*lower)/(2*d);
+      const center=add(root,mul(direction,arc));
+      const elbow=add(center,mul(pole,sqrt(max(0,upper*upper-arc*arc))));
+      return [normal(sub(elbow,root)),normal(sub(tip,elbow))]
+  }
+  function spherical(a,b,f){
+    const angle=Math.acos(clamp(dot(a,b),-1,1));
+    if(angle<.001)return a;
+    const w=sin(angle);
+    return add(mul(a,sin((1-f)*angle)/w),mul(b,sin(f*angle)/w))
+  }
+  const tracks=[0,1].map(id=>[-1,1].map(side=>{
+    const k=side<0?10:16;
+    const samples=score.map(key=>aim(side,key.duet[id][3],key.duet[id].slice(k,k+6)));
+    // Rounded acceleration over ~100 ms. The loop's end is the next pickup.
+    const raw=Array.from({length:850},(_,index)=>{
+      const s=index*16.99/850-.642;
+      let j=1;while(j<score.length-1&&score[j].time<s)j++;
+      const f=(s-score[j-1].time)/(score[j].time-score[j-1].time);
+      const u=f*(1-f)*(2*f-1)*.54+f;
+      return [0,1].map(k=>spherical(samples[j-1][k],samples[j][k],u))
+    });
+    return raw.map((_,index)=>[0,1].map(k=>{
+      let sum=[0,0,0];
+      for(let j=-7;j<=7;j++)sum=add(sum,mul(raw[mod(index+j,850)][k],Math.exp(-j*j/14)));
+      return normal(sum)
+    }))
+  }));
+  function actor(i,p,t){
+    const at=a=>a[i];
+    const {hip,shoulder,turn,drop,lf,rf,liftL,liftR,nod,L,R,phase}=p;
+    const hy=-126+drop,sy=hy-138,lean=atan2(shoulder-hip,138);
+    const yaw=turn*.56,ca=cos(yaw),sa=sin(yaw);
+    const shoulderPoint=(x,y,z)=>[shoulder+cos(lean)*x-sin(lean)*y,sy+sin(lean)*x+cos(lean)*y,z];
+    // Photo projection on a rounded rib cage, waist and haunches.
+    const cx=at([177,483,782,1083]),torso=[
+      [-36,39,37],[-22,52,48],[3,65,54],[27,64,53],[52,61,52],[82,65,56],
+      [108,71,59],[131,71,57],[146,62,49],[155,43,35],[161,20,20],[162,2,2]
+    ];
+    const N=24;B.grid(N,torso.length-1);
+    for(const [level,wid,deep] of torso){
+      const f=clamp(level/138),a=yaw*(1-f*.68);
+      for(let j=0;j<=N;j++){
+        const angle=j*TAU/N,u=sin(angle),z=cos(angle),x=wid*u*cos(a)+deep*z*sin(a);
+        const s=sin(angle+a),front=cos(angle+a);
+        B.put([mix(shoulder,hip,f)+x,sy+level+x*sin(lean)*.42,deep*z*cos(a)-wid*u*sin(a)],
+          cx+u*min(54,wid*.86),986+level*.97,
+          (.76+.29*front-.09*s)*(.86+.14*smooth(-20,28,level))*(1-.14*smooth(112,161,level)))
+      }
+    }
+    // The curled tail is rooted at the pelvis and follows lateral momentum.
+    const tx=at([119,416,717,989]),tailSide=cos(p.cycle*14+i)*7;
+    const tail=[hip-66+.55*tailSide,hy+60+4*sin(p.cycle*13+i),-54];
+    paw(C,tail,43,38,15,tx,367,34,33,.24*sin(p.cycle*13+i));
+    // Same front view for every turn. Depth moves the nose ahead of the
+    // cheeks, and both ears rotate around the neck instead of swapping faces.
+    const neck=shoulderPoint(turn*6+p.nod*.2,-62+2.1*sin(phase+.35),7);
+    const yawHead=turn*.62,roll=nod*PI/180+lean*.46,pitch=.053*sin(phase+.35)-.035*turn;
+    const ct=cos(yawHead),st=sin(yawHead),cr=cos(roll),sr=sin(roll);
+    const headX=at([180,482,785,1080]);
+    A.grid(26,24);
+    for(let row=0;row<=24;row++)for(let col=0;col<=26;col++){
+      const u=(col/13-1),v=row/24;
+      const x=72*u, y=mix(-73,63-18*u*u,v);
+      const muzzle=12*Math.exp(-((x*x)/870+(y-30)*(y-30)/490));
+      const z=53*sqrt(max(0,1-.78*u*u-.000144*y*y))+muzzle;
+      const px=x*ct+z*st,py=y-pitch*z;
+      A.put(add(neck,[px*cr-py*sr,px*sr+py*cr,z*ct-x*st+y*pitch+13]),
+        headX+x,75+y,1-.11*abs(turn)*u*turn)
+    }
+    function foot(side,fx,lift){
+      const crossed=side>0?p.tuckR:p.tuckL,raised=smooth(1,36,lift);
+      const hx=hip+side*29,fy=-14-lift;
+      const knee=[mix(hx,fx,.43)+side*(6+drop*.23+crossed*15)+turn*11,
+        mix(hy,fy,.46)-raised*9,18+raised*23-crossed*36];
+      const heel=[fx,fy-4,7+raised*26-crossed*79];
+      const base=[hx,hy-3,1-crossed*16];
+      tube(base,knee,heel,[33,25,19],f=>[
+        cx+side*min(35,26+f*12),1114+f*91,12,1-.22*crossed
+      ]);
+      paw(A,add(heel,[0,4,8]),23,14,17,at([211,508,811,1104]),389,20,12,
+        side*(lift*.004+crossed*.29),1-.24*crossed)
+    }
+    foot(-1,lf,liftL);foot(1,rf,liftR);
+    function arm(side,targets){
+      const [px,py,ex,ey,pads,depth]=targets;
+      const upper=68,lower=65;
+      const root=shoulderPoint(side*46*ca+sa*28,3,29*ca-side*46*sa);
+      const track=tracks[i%2][side<0?0:1],q=mod((t-.069)/16.99,1)*850;
+      const j=floor(q),u=q-j;
+      function joint(k){
+        const v=normal(blend(track[j][k],track[(j+1)%850][k],u));
+        return [v[0]*cos(lean)-v[1]*sin(lean),v[0]*sin(lean)+v[1]*cos(lean),v[2]]
+      }
+      const elbow=add(root,mul(joint(0),upper)),tip=add(elbow,mul(joint(1),lower));
+      const x=at([123,427,725,1009]);
+      tube(root,elbow,tip,[26,22,18],f=>[
+        x+7*(1-f),135-f*88,13, .87+.15*f
+      ]);
+      const size=1+.16*clamp(depth),roll=atan2(tip[0]-elbow[0],elbow[1]-tip[1])*.58;
+      paw(A,tip,22*size,22*size,21,at([234,537,845,1145]),at([975,981,981,979]),19,18,roll);
+      const show=smooth(.25,.9,pads);
+      const cushion=add(tip,[0,0,show*10-6]);
+      paw(B,cushion,23*size*show,23*size*show,22,at([154,450,748,1043]),at([571,573,578,578]),23,24,roll)
+
+    }
+    arm(-1,L);arm(1,R)
+  }
+  let oldW=0,oldH=0;
+  canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;company=false});
+  return function draw(step,base,actors,t){
+    // Limit fill rate on the head unit to the bounding box of the stage.
+    const width=step*4.71,height=step*1.325,ratio=min(dpr,1760/width);
+    if(oldW!==width||oldH!==h){
+      oldW=width;oldH=h;
+      canvas.style.cssText='position:fixed;pointer-events:none;inset:auto;left:'+((w-width)/2)+'px;top:'+(base-1.1375*step)+'px;width:'+width+'px;height:'+height+'px';
+      renderer.setSize(Math.round(width*ratio),Math.round(height*ratio),false);
+      cam.left=-942;cam.right=942;cam.updateProjectionMatrix()
+    }
+    for(const b of batches)b.begin();
+    for(let i=0;i<4;i++){
+      scale=[1.055,1.02,1.01,.988][i];originX=400*(i-1.5)+actors[i].travel*scale;
+      originY=400*(.05-abs(i-1.5)*.048);
+      actor(i,actors[i],t)
+    }
+    for(const b of batches)b.finish();
+    renderer.render(scene,cam);canvas.hidden=false
+  }
+}
+function drawCompany(step,base,actors,t){
+  if(!danceKit||company===false||!['posesA','posesB','posesC2'].every(id=>$(id).naturalWidth))return false;
+  try{
+    if(!company)company=createCompany(danceKit);
+    company(step,base,actors,t);
+    return true
+  }catch(err){
+    company=false;$('dancers').hidden=true;
+    console.warn('四猫舞台回退至轻量模式',err);
+    return false
+  }
+}
 function dance(){
-  const g=ctx,t=beatTime(),bounce=.5+.5*cos((t-.671)*TAU/.428);
+  const g=ctx,t=beatTime(),actors=[0,1,2,3].map(i=>pose(t,i)),bounce=.5+.5*cos(actors[0].phase);
   const step=min(w*(tall?.237:.211),h*.362),sz=step/124,base=h*(tall?.711:.779);
   g.save();g.fillStyle='#03062260';g.fillRect(0,0,w,h);
   g.globalCompositeOperation='lighter';
   for(let i=0;i<6;i++){
-    const x0=(.06+.18*i)*w,x1=(.1+i*.16+.14*cos(i*2.2+t*.98))*w;
+    const x0=(.06+.18*i)*w,x1=(.1+i*.16+.14*cos(i*2.2+actors[0].cycle*3))*w;
     path(g,[x0,-6,x1-step*.46,base,x1+step*.46,base],grad(g,0,0,0,base,'#ffffff00',i%2?'#36ffd52d':'#ff96b533','#b8fbff05'))
   }
   g.restore();g.save();
-  const z=w*.5;
+  const z=w*.5,solid=drawCompany(step,base,actors,t);
   disk(g,z,base+.076*step,step*2.43,'#14233e',step*.25);
   disk(g,z,base+.043*step,step*2.43,'#daa86a',step*.25);
   disk(g,z,base+.019*step,step*2.43,grad(g,0,base-.25*step,0,base+.26*step,'#0c2749','#1b4960','#112c4e'),step*.25);
   for(let i=0;i<4;i++){
-    const p=pose(t,i),x=z+step*(i-1.5),y=base+(.05-abs(i-1.5)*.048)*step;
+    const p=actors[i],x=z+step*(i-1.5),y=base+(.05-abs(i-1.5)*.048)*step;
     g.save();g.translate(x,y);g.scale(1,.23);shine(g,0,0,step*(.69+.07*bounce),i%2?ice:rose);g.restore();
     disk(g,x,y+2,.34*step,'#071327a6',.052*step);
-    realDancer(i,x,y,step,p,t);
+    if(!solid)realDancer(i,x,y,step,p,t);
+    else for(const [fx,lift] of [[p.lf,p.liftL],[p.rf,p.liftR]]){
+      const k=step*[1.055,1.02,1.01,.988][i]/400;
+      g.save();g.globalAlpha=clamp(.69-lift*.018,.12,.7);disk(g,x+(p.travel+fx)*k,y,25*k,'#070c1c',5*k);g.restore()
+    }
     for(let b=0;b<3;b++){
-      const phase=mod(t*1.2+i*.38+b/3,1);
+      const phase=mod(actors[0].cycle*20/TAU+i*.38+b/3,1);
       g.save();g.globalAlpha=sin(PI*phase)*.93;
       star(g,x+step*(.31+.09*sin(phase*7+i))*(b===1?-1:1),y-step*(.4+.77*phase),step*(.016+.032*bounce),4,.22,'#ffec9c');g.restore()
     }
   }
-  g.restore();$('progressbar').style.transform='scaleX('+clamp(t/17.059)+')'
+  g.restore();$('progressbar').style.transform='scaleX('+clamp(custom?t/17.05:(t-.069)/16.99)+')'
 }
 
 
@@ -7946,7 +8221,7 @@ async function saveCard(){
     if(!originalSound.startsWith('data:'))el('bundle').dataset.track=await embed(originalSound);
     el('bundle').textContent=JSON.stringify(payload).replaceAll('<','\\u003c');
     for(let id of ['webgl','thumbs','actions','modes','colors','sliders','hubTabs','shareStatus','camStatus','stateText'])el(id).innerHTML='';
-    for(let id of ['cameraPanel','handCursor','modal','alert','linkLine','introPanel','webgl'])el(id).hidden=true;
+    for(let id of ['dancers','cameraPanel','handCursor','modal','alert','linkLine','introPanel','webgl'])el(id).hidden=true;
     for(let id of ['music','backgroundSong'])el(id).removeAttribute('src');
     doc.querySelectorAll('script[src]').forEach(el=>el.remove());
     const file=new Blob(['<!doctype html>\n',doc.outerHTML],{type:'text/html;charset=utf-8'});
@@ -8123,7 +8398,7 @@ function source(src){
 }
 function change(n){
   if(mode===n&&n!==0){if(paused){paused=false;sync()}return}
-  mode=n;local=0;paused=false;spread=0;hold=false;velocity=0;zoom=1;speed=0;layout();
+  $('dancers').hidden=true;mode=n;local=0;paused=false;spread=0;hold=false;velocity=0;zoom=1;speed=0;layout();
   if(n===2){carTravel=5.1;yaw=0}
   document.body.dataset.mode=String(mode);
   $('title').innerHTML=n===3?'TAKE <i>ME</i>':'Aurora<br> <i>Noël</i>';
