@@ -8065,9 +8065,10 @@ const tracking={current:idleHand},level={current:0},decor={...defaults};
 const guess='愿今夜的星光，落在你身旁。';
 let variant=0,visitor=false,photos=[],builtin=[],excluded=localRead('ct_removed_defaults',[]),wishName=localRead('aurora-noel:name',''),wishLine=localRead('aurora-noel:message',guess);
 let page=0,playing=false,context=null,analysisNode,frequencies,cam=null;
+const onlineMix=$('bundle').textContent.trim()==='null';
 const playlist=[
-  {key:'tree',title:'All I Want for Christmas Is You',audio:$('backgroundSong'),src:''},
-  {key:'ride',title:'Jingle Bell Rock',audio:$('rideSong'),src:''}
+  {key:'tree',title:'All I Want for Christmas Is You',audio:$('backgroundSong'),src:onlineMix?'assets/all-i-want-for-christmas-is-you.wav':''},
+  {key:'ride',title:'Jingle Bell Rock',audio:$('rideSong'),src:onlineMix?'assets/jingle-bell-rock.wav':''}
 ];
 const songIndex=()=>mode===3?2:mode===0?0:1;
 const currentSong=()=>playlist[songIndex()];
@@ -8200,6 +8201,7 @@ function setupHub(){
   };
   $('loud').oninput({target:$('loud')});restoreSongs();songUI();
   stage.addEventListener('pointerup',activateMusic);
+  $('actions').addEventListener('click',activateMusic);
   window.addEventListener('keydown',e=>{if(!modal&&/^[1-4]$/.test(e.key))activateMusic()});
   $('hands').onclick=()=>cam?endCamera():startCamera();$('stopCam').onclick=endCamera;
   $('remember').onclick=()=>{commitWish();hide();toast(visitor?'祝福已预览':'祝福已保存')};
@@ -8273,6 +8275,7 @@ function setSong(file,label='',i=0){
 }
 function activateMusic(){
   if(musicStarted||!$('introPanel').hidden)return;
+  bgMessage='';
   musicStarted=playing=true;syncSong()
 }
 async function editSong(i,file){
@@ -8319,6 +8322,7 @@ function songUI(){
   $('bgBtn').innerHTML=icon(on?'pause':'dance');
   $('bgBtn').setAttribute('aria-label',ready?label:'设置背景音乐');
   $('bgBtn').title=ready?label+' · '+t.label:'设置背景音乐';
+  $('bgBtn').classList.toggle('active',!!on);
   $('playBG').hidden=!ready;
   $('playBG').textContent=label;
   for(const [j,s] of playlist.entries()){
@@ -8333,7 +8337,7 @@ function songUI(){
   $('state2').textContent=custom?'本机音乐':'原声节选';
   $('name2').textContent=custom?($('importer').files[0]?.name||'舞蹈音乐'):'TAKE ME';
   $('bgLabel').textContent=bgMessage||(!t?'舞蹈和原声同步，点击「音源与起拍」可单独调整。':
-    !ready?'当前模式暂无可用音乐，请从本机导入。':on?'正在播放 · '+sceneModes[mode]:'已就绪 · '+sceneModes[mode]);
+    !ready?'当前模式暂无可用音乐，请从本机导入。':on?'正在播放 · '+sceneModes[mode]:paused?'已暂停 · '+sceneModes[mode]:'点播放音乐，或轻触场景开启配乐。');
   $('musicHelp').textContent=(visitor?'本次导入仅在此页使用。':'导入的音乐保存在当前浏览器。')+'猫猫雨和过山车之间切换时，音乐会接着播。'
 }
 function syncSong(){
