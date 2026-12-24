@@ -7331,6 +7331,22 @@ function dress(id){
     g.translate(w/2,h/2);g.beginPath();
     if(shape)shape(g);else g.ellipse(0,0,w*.5,h*.5,0,0,TAU);
     g.clip();g.drawImage(src,-x,-y);
+    // Feather only the overlap under each joint. Keep the photographed
+    // outline of the ears, whiskers and toes at full resolution.
+    g.globalCompositeOperation='destination-in';
+    if(!shape){
+      g.scale(w/2,h/2);
+      const soft=g.createRadialGradient(0,0,0,0,0,1);
+      soft.addColorStop(0,'#fff');soft.addColorStop(.76,'#fff');
+      soft.addColorStop(.91,'rgba(255,255,255,.84)');
+      soft.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=soft;g.fillRect(-1,-1,2,2)
+    }else{
+      const seam=g.createLinearGradient(0,h*.32,0,h*.5);
+      seam.addColorStop(0,'#fff');seam.addColorStop(.68,'rgba(255,255,255,.97)');
+      seam.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=seam;g.fillRect(-w/2,-h/2,w,h)
+    }
     return layer
   }
   function cap(g){
@@ -7347,7 +7363,7 @@ function dress(id){
   const body=piece(b,at([177,483,782,1083]),1050,158,212,g=>{
     g.moveTo(-42,-104);g.quadraticCurveTo(-77,-88,-59,-35);
     g.bezierCurveTo(-52,-5,-84,19,-64,76);
-    g.bezierCurveTo(-49,112,44,116,64,76);
+    g.bezierCurveTo(-49,112,46,113,64,76);
     g.bezierCurveTo(83,22,54,-5,60,-34);
     g.quadraticCurveTo(76,-82,41,-104);g.closePath()
   });
@@ -7356,11 +7372,11 @@ function dress(id){
   const wrist=piece(b,mitt+3,66,33,74);
   const pad=piece(b,at([154,450,748,1043]),at([571,573,578,578]),53,55);
   const fist=piece(a,at([234,537,845,1145]),at([975,981,981,979]),42,39);
-  const thigh=piece(c,at([246,541,842,1119]),312,57,102);
-  const shin=piece(a,at([211,511,810,1104]),349,39,78);
-  const foot=piece(a,at([211,508,811,1104]),390,45,26);
+  const thigh=piece(b,at([211,526,819,1117]),1127,53,104);
+  const shin=piece(a,at([210,518,812,1108]),345,38,77);
+  const foot=piece(a,at([211,508,811,1104]),389,48,31);
   const sole=piece(a,at([136,437,757,1053]),1146,45,65);
-  const tail=piece(c,at([122,421,724,990]),368,84,78);
+  const tail=piece(c,at([119,416,717,989]),367,69,69);
   return wardrobe[id]={face,profile,body,sleeve,wrist,pad,fist,thigh,shin,foot,sole,tail}
 }
 function realDancer(i,x,y,step,p,t){
@@ -7384,21 +7400,24 @@ function realDancer(i,x,y,step,p,t){
     g.save();g.globalAlpha=clamp(.64-lift*.007,.08,.65);
     disk(g,fx,1,26,'#070c1c',5);g.restore()
   }
-  pivot(hip-59,hy+57,.3*sin(t*5.6+i));g.translate(-8,8);blit(outfit.tail,85,77);g.restore();
+  pivot(hip-51,hy+52,.38*sin(t*5.6+i));g.translate(-16,10);blit(outfit.tail,92,86);g.restore();
   function leg([side,fx,lift]){
     const hx=hip+side*29,fy=-13-lift,kick=smooth(25,80,lift);
     const kx=mix(hx,fx,.46)+side*(5+drop*.34+kick*29)+turn*10;
     const ky=mix(hy,fy,.46)-kick*28;
-    bone(outfit.thigh,hx,hy-13,kx,ky,69+kick*6,53);
-    bone(outfit.shin,kx,ky-7,fx,fy-4,43+kick*4,32);
+    bone(outfit.thigh,hx,hy-13,kx,ky,72+kick*6,62);
+    bone(outfit.shin,kx,ky-9,fx,fy-3,49+kick*4,40);
     pivot(fx,fy,side*lift*.004);
-    if(kick>.54)blit(outfit.sole,50,58);
-    else blit(outfit.foot,46,28);
+    blit(outfit.foot,48,30);
+    if(kick>0){
+      g.globalAlpha=kick;
+      blit(outfit.sole,52,56)
+    }
     g.restore()
   }
   leg(feet[0]);if(feet[1][2]<31)leg(feet[1]);
   pivot(hip,hy,roll);g.translate(0,-73);g.scale(1-abs(turn)*.095,1);
-  blit(outfit.body,159,216);g.restore();
+  blit(outfit.body,165,218);g.restore();
   if(feet[1][2]>=31)leg(feet[1]);
   // Head and arms share a shoulder girdle. The face can look at a partner
   // independently of the torso and the feet remain planted during weight shifts.
@@ -7406,11 +7425,14 @@ function realDancer(i,x,y,step,p,t){
   function limb(side,hand){
     const [px,py,ex,ey,pads,depth]=hand,ax=side*(47-abs(turn)*13)+turn*9;
     const z=clamp(depth),size=1+.29*z;
-    bone(outfit.sleeve,ax,3,ex,ey,51+z*4,41,true);
-    bone(outfit.wrist,ex,ey,px,py,40+z*5,34,true);
+    bone(outfit.sleeve,ax,3,ex,ey,56+z*4,46,true);
+    bone(outfit.wrist,ex,ey,px,py,44+z*5,40,true);
     pivot(px,py,atan2(px-ex,ey-py)*.68);
-    if(pads>.52)blit(outfit.pad,45*size,47*size);
-    else blit(outfit.fist,44*size,41*size);
+    blit(outfit.fist,45*size,43*size);
+    if(pads>0){
+      g.globalAlpha=pads;
+      blit(outfit.pad,48*size,50*size)
+    }
     g.restore()
   }
   const arms=[[-1,L],[1,R]].sort((a,b)=>a[1][5]-b[1][5]);
@@ -7438,24 +7460,54 @@ function along(d){
   let q=rails[a],p=rails[b],k=clamp((d-q.d)/(p.d-q.d));
   const r=mix(q.r,p.r,k),p3=polar(mix(q.a,p.a,k),r,mix(q.y,p.y,k));
   // Work in camera space. The same angle applies while dragging and during auto rotation.
-  p3.exposure=smooth(0,.30,p3.z/r);
+  p3.front=p3.z>0;
+  p3.depth=p3.z/r;
+  p3.exposure=smooth(0,.30,p3.depth);
+  // At a tangent the wheels can be behind the trunk plane while still in
+  // open sky. Only the sliver OUTSIDE the canopy may be painted there.
+  p3.rim=abs(p3.x-cx)-crown(p3.y);
+  p3.visible=p3.front || (p3.rim>-1.18*p3.k && p3.depth>-.975);
   return p3
+}
+// Project the tree profile to the same screen space as the helix. Extend
+// the crown mask past the star so no isolated ears can peek over the top.
+function crown(y){
+  const h0=gpu?6.7:6.2,span=gpu?13.1:12.5;
+  const k=clamp((h0-(y-cy)/unit)/span,.095,1);
+  return max(.93,widthAt(k)+.10)*unit
+}
+function outsideTree(g){
+  g.beginPath();
+  for(const side of [-1,1]){
+    const edge=side<0?-w:w*2;
+    g.moveTo(edge,-h);
+    g.lineTo(cx+side*crown(-h),-h);
+    for(let j=-14;j<=13;j++){
+      const y=cy+j*unit*.5;
+      g.lineTo(cx+side*crown(y),y)
+    }
+    g.lineTo(cx+side*crown(h*2),h*2);g.lineTo(edge,h*2);g.closePath()
+  }
+  g.clip()
 }
 function track(){
   const g=ctx,train=mode===2;
   if(!train&&gpu)return;
   g.save();g.lineJoin='round';g.lineCap='round';
   const pts=rails.map((r,j)=>{let p=polar(r.a,r.r-(train?0:1.13),r.y);return {...p,j}});
-  {
-    g.globalAlpha=.96;
+  for(const front of train?[false,true]:[true]){
+    g.save();if(!front)outsideTree(g);
+    g.globalAlpha=front?.96:.72;
     let segs=[];
     for(let j=1;j<pts.length;j++){
       let a=pts[j-1],b=pts[j];
-      if(a.z<=0&&b.z<=0)continue;
-      if(a.z<=0||b.z<=0){
+      const inA=(a.z>0)===front,inB=(b.z>0)===front;
+      if(!inA&&!inB)continue;
+      if(!front&&abs(a.x-cx)+unit*.75<crown(a.y))continue;
+      if(!inA||!inB){
         const f=a.z/(a.z-b.z);
         const edge={x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),k:mix(a.k,b.k,f),j:j-.5,z:0};
-        if(a.z<=0)a=edge;else b=edge
+        if(!inA)a=edge;else b=edge
       }
       segs.push([a,b])
     }
@@ -7474,18 +7526,16 @@ function track(){
       const r=b.k*(.049+.018*cos(clock*3+b.j));
       shine(g,b.x,b.y,7*r);disk(g,b.x,b.y,r,'#fff2ac')
     }
+    g.restore()
   }g.restore()
 }
 function carriage(i,p,ang){
   const g=ctx,img=$('ridesheet');
   const x=i%2?642:22,y=i>=2?622:0,sh=i>=2?632:621,bx=i%2?926:327;
   const k=2.48*p.k/620;
-  g.save();g.translate(p.x,p.y);
-  // Reveal the leading outside edge first. Keep fur and paint opaque throughout.
-  if(p.exposure<1){
-    const span=3.4*p.k,cut=span*(1-2*p.exposure);
-    g.beginPath();g.rect(p.x>=cx?cut:-span,-span,span-cut,2*span);g.clip()
-  }
+  g.save();
+  if(!p.front)outsideTree(g);
+  g.translate(p.x,p.y);
   g.rotate(ang+.013*sin(carTravel*2.4-i));g.scale(k,k);
   shine(g,0,-194,407,amber);
   if(img.naturalWidth)g.drawImage(img,x,y,590,sh,x-bx,-sh+5,590,sh);
@@ -7497,9 +7547,12 @@ function train(){
   for(let i=0;i<4;i++){
     let d=start+i*gaps,p=along(d),b=along(d+.16),a=along(d-.16),angle=atan2(b.y-a.y,b.x-a.x);
     if(angle>PI/2)angle-=PI;if(angle<-PI/2)angle+=PI;
-    if(p.z<=0)continue;
+    if(!p.visible)continue;
     const side=abs(b.x-a.x)/(.32*p.k);
-    p.k*=.78+.22*clamp(side);
+    // Bank on the straight run. Align the car with the bend at the side,
+    // where a projected tangent reverses and would otherwise flip the car.
+    angle*=smooth(.01,.38,p.depth);
+    p.k*=p.front?.76+.24*clamp(side):.76-.20*smooth(.05,.88,-p.depth);
     cars.push({i,d,p,ang:clamp(angle,-.58,.58)})
   }
   g.save();
