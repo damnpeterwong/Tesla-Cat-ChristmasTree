@@ -132,6 +132,22 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
  body[data-mode="3"] #track{margin:6px 0 0}
 }
 #hub button:not(.active):not(.gold):hover{background:#294653;color:var(--iv)}
+
+#modeMusic{display:grid;gap:8px}
+.tune{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-radius:15px;background:#051b2570;padding:13px 16px;border:1px solid #c0e6ed1a}
+.tune>div:first-child{min-width:0;flex:1 1 225px}
+.tune.current{background:linear-gradient(110deg,#ffdd9216,#12343f);border-color:#ffdc8e66}
+.tune.current strong{color:var(--gold)}
+.tune.current strong:before{content:'';background:var(--gold);display:inline-block;border-radius:50%;width:7px;height:7px;margin:0 8px 2px 0;box-shadow:0 0 7px #fcdc7d66}
+.tune strong{font-size:16px;font-weight:600}
+.tune small{color:#bad5d8;margin-left:10px}
+.tune span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#dae5e5;font:15px/1.6 Georgia,var(--sans)}
+#modeMusic .row{gap:7px}
+#bgLabel{font-size:14px;color:#cae0e1;flex:1;min-width:130px}
+#book4 #playBG{background:#ffdea1;color:#172b32}
+#shareAudio{display:flex;align-items:center;gap:8px;color:#ffdfa3;font-size:14px;margin:10px 0}
+#shareMusic{width:18px;height:18px;accent-color:var(--gold)}
+@media(max-width:550px){.tune{padding:10px 12px;gap:6px}.tune span{white-space:normal;overflow-wrap:anywhere}#modeMusic button{min-height:39px}}
 </style>
 </head>
 <body data-mode="0">
@@ -168,7 +184,7 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 <label>祝福语<textarea class="textInput" id="letter" rows="2" maxlength="60"></textarea></label>
 <div class="row"><button id="remember" class="gold">保存祝福</button><button id="reveal">预览贺卡</button></div>
 <h3>分享给朋友</h3>
-<p>文字链接包含名字、祝福和布置。离线贺卡还可带上相册和本地背景音乐，接收者可以保存其中的素材。</p>
+<p>文字链接包含名字、祝福和布置。下载的完整贺卡还会包含相册，可选附上圣诞树音乐。</p><label id="shareAudio" hidden><input type="checkbox" id="shareMusic">在贺卡中附上圣诞树的本地音乐</label>
 <div class="row"><button id="shareWish">生成文字链接</button><button id="saveCard">下载完整贺卡</button></div>
 <div id="cloudShare" hidden><p>生成云端链接会上传相册、祝福及所选背景音乐，音乐限 5 MB。链接在 30 天内有效。</p><button id="sendGift">上传并生成分享链接</button></div>
 <div id="linkLine" hidden><input class="textInput" id="giftLink" readonly aria-label="分享链接"><div class="row"><button id="copy">复制链接</button><button id="send">分享</button></div></div>
@@ -180,11 +196,24 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 <div class="row"><button id="hands" class="gold">开启摄像头</button><button id="help">操作指南</button></div><p id="camStatus" role="status"></p>
 </div>
 <div id="book4" hidden>
-<h3>音乐律动</h3><p>灯光和粒子跟随播放中的音乐变化。舞蹈有独立音轨，退出后会恢复之前的背景音乐。</p>
-<p id="bgLabel"></p><div class="row"><button class="gold" id="playBG">播放音乐</button><button id="loadBG">上传本地音乐</button><button id="clearBG">恢复默认</button></div>
-<input type="file" id="bgFile" accept="audio/*" hidden>
+<div id="modeMusic">
+  <div class="tune" id="tune0">
+    <div><strong>圣诞树</strong><small id="state0"></small><span id="name0">All I Want for Christmas Is You</span></div>
+    <div class="row"><button id="pick0" aria-label="选择圣诞树音乐">导入</button><button id="remove0" hidden aria-label="移除圣诞树本地音乐">移除</button></div>
+  </div>
+  <div class="tune" id="tune1">
+    <div><strong>猫猫雨 · 过山车</strong><small id="state1"></small><span id="name1">Jingle Bell Rock</span></div>
+    <div class="row"><button id="pick1" aria-label="选择猫猫雨和过山车音乐">导入</button><button id="remove1" hidden aria-label="移除猫猫雨和过山车本地音乐">移除</button></div>
+  </div>
+  <div class="tune" id="tune2">
+    <div><strong>舞蹈</strong><small id="state2"></small><span id="name2">TAKE ME</span></div>
+    <div class="row"><button id="soundMore">音源与起拍</button></div>
+  </div>
+</div>
+<input type="file" id="bgFile" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden>
 <label class="line"><span>音乐音量</span><input id="loud" type="range" min="0" max="100" value="65"></label>
-<h3>舞蹈模式</h3><button id="soundMore">舞蹈音源与起拍设置</button>
+<div class="row"><button class="gold" id="playBG">播放音乐</button><span role="status" id="bgLabel"></span></div>
+<p id="musicHelp">导入的音乐保存在当前浏览器。猫猫雨和过山车之间切换时，音乐会接着播。</p>
 </div>
 </section><section id="about"><h2>Aurora Noël</h2>
 <p>点照片翻看四猫相册，横滑旋转树身，长按空白处让星光散开。猫猫雨里可以接住照片，过山车可切换速度。进入舞蹈后，四只猫会跟着同一段动作表演。</p>
@@ -253,7 +282,7 @@ THE SOFTWARE.
 <div id="cameraPanel" hidden><video id="monitor" muted autoplay playsinline></video><canvas id="skeleton"></canvas><button id="stopCam">关闭摄像头</button></div>
 <div id="handCursor" hidden></div><div id="stateText"></div>
 <div id="introPanel" hidden><button id="skipGift">跳过 ›</button><b>✦　AURORA NOËL　✦</b><h1>Merry <i>Christmas</i></h1><p id="introText"></p><button class="pill" id="openGift">进入圣诞树</button></div>
-<audio preload="none" loop id="backgroundSong" playsinline></audio>
+<audio preload="none" loop id="backgroundSong" playsinline></audio><audio preload="none" loop id="rideSong" playsinline></audio>
 <script type="application/json" id="bundle">null</script>
 <input type="file" id="importer" accept="audio/*,video/*" hidden><audio preload="metadata" id="music" playsinline></audio>
 <img hidden id="atlas" alt="" src="assets/cat-portraits.png">
@@ -8035,7 +8064,45 @@ const defaults={particles:params.has('lite')?1500:6000,boxes:params.has('lite')?
 const tracking={current:idleHand},level={current:0},decor={...defaults};
 const guess='愿今夜的星光，落在你身旁。';
 let variant=0,visitor=false,photos=[],builtin=[],excluded=localRead('ct_removed_defaults',[]),wishName=localRead('aurora-noel:name',''),wishLine=localRead('aurora-noel:message',guess);
-let page=0,bgAudio=$('backgroundSong'),songFile=null,playing=false,context=null,analysisNode,frequencies,cam=null;
+let page=0,playing=false,context=null,analysisNode,frequencies,cam=null;
+const playlist=[
+  {key:'tree',title:'All I Want for Christmas Is You',audio:$('backgroundSong'),src:''},
+  {key:'ride',title:'Jingle Bell Rock',audio:$('rideSong'),src:''}
+];
+const songIndex=()=>mode===3?2:mode===0?0:1;
+const currentSong=()=>playlist[songIndex()];
+let picking=0, musicStarted=false, bgRequest=0, bgMessage='';
+const musicDBName='aurora-mode-music:'+location.pathname;
+function trackStore(key,file){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(musicDBName,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('tracks');
+    request.onerror=request.onblocked=()=>reject(Error('storage'));
+    request.onsuccess=()=>{
+      const db=request.result;
+      let tx;
+      try{
+        tx=db.transaction('tracks',file===undefined?'readonly':'readwrite');
+        const kv=tx.objectStore('tracks');
+        const op=file===undefined?kv.get(key):file?kv.put(file,key):kv.delete(key);
+        tx.oncomplete=()=>{db.close();resolve(op.result)};
+        tx.onabort=()=>{db.close();reject(tx.error)}
+      }catch(e){db.close();reject(e)}
+    }
+  })
+}
+async function restoreSongs(){
+  // Gift pages must never pick up audio from the recipient's own playlist.
+  if(visitor||params.has('gift')||location.hash.startsWith('#wish=')||$('bundle').textContent.trim()!=='null')return;
+  await Promise.all(playlist.map(async(t,i)=>{
+    const version=t.version;
+    try{
+      const f=await trackStore(t.key);
+      if(f&&t.version===version&&!visitor)setSong(f,f.name,i);
+    }catch{}
+  }));
+  syncSong()
+}
 const classicOn=()=>mode===0&&variant!==0,floatOn=()=>mode===0&&variant===2;
 function sceneUI(){
   document.body.dataset.orbit=classicOn()&&gpu?'1':'0';
@@ -8065,7 +8132,7 @@ function focusHub(n){
   if(!modal){lastActive=document.activeElement;modal=true;$('modal').hidden=false;sync()}
   $('album').hidden=true;$('about').hidden=true;$('hub').hidden=false;
   page=n;for(let i=0;i<5;i++){$('book'+i).hidden=n!==i;$('ht'+i).classList.toggle('active',i===n)}
-  if(n===1)refreshPhotos();if(n===2){$('recipient').value=wishName;$('letter').value=wishLine}
+  if(n===4)songUI();if(n===1)refreshPhotos();if(n===2){$('recipient').value=wishName;$('letter').value=wishLine}
   $('close').focus();$('hub').parentElement.scrollTop=0
 }
 function setupHub(){
@@ -8087,17 +8154,53 @@ function setupHub(){
   $('musicPanel').onclick=()=>focusHub(4);$('soundMore').onclick=$('help').onclick=()=>show(-1);
   $('countdown').textContent='';countdown();setInterval(countdown,1000);
   $('previewIntro').onclick=()=>{hide();intro()};
-  $('introPanel').onclick=e=>{if(visitor&&songFile&&e.target!==$('skipGift')){playing=true;audioInit();syncSong()}$('introPanel').hidden=true};
+  $('introPanel').onclick=e=>{
+    $('introPanel').hidden=true;
+    if(e.target!==$('skipGift'))activateMusic()
+  };
   $('morePics').onclick=()=>$('uploadPhotos').click();$('uploadPhotos').onchange=pickPhotos;
   $('restorePics').onclick=()=>{if(visitor)return;excluded=[];localWrite('ct_removed_defaults',[]);refreshPhotos()};
-  $('playBG').onclick=$('bgBtn').onclick=()=>{
-    if(mode===3&&modal){hide();change(0)}
-    playing=!playing;audioInit();syncSong()
+  function toggleSong(){
+    const t=currentSong();
+    if(!t)return;
+    if(!t.audio.getAttribute('src')){
+      if(!modal)focusHub(4);
+      else pickTrack(songIndex());
+      return
+    }
+    musicStarted=true;playing=!playing;bgMessage='';
+    if(playing&&paused){paused=false;controls()}
+    syncSong()
+  }
+  $('playBG').onclick=$('bgBtn').onclick=toggleSong;
+  function pickTrack(i){
+    picking=i;$('bgFile').value='';$('bgFile').click()
+  }
+  for(const [i,t] of playlist.entries()){
+    $('pick'+i).onclick=()=>pickTrack(i);
+    $('remove'+i).onclick=()=>editSong(i,null);
+    t.audio.onerror=()=>{
+      if(!t.audio.error||!t.audio.getAttribute('src'))return;
+      t.failed=true;
+      if(currentSong()===t){bgMessage='音频不可用，请换一个文件';toast(bgMessage)}
+      syncSong()
+    };
+    if(t.src)setSong(null,'',i)
+  }
+  $('bgFile').onchange=e=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    if(!f.size||(!/^audio\//i.test(f.type)&&!/[.](mp3|wav|m4a|ogg|aac|flac|opus)$/i.test(f.name))){
+      bgMessage='请选用 MP3、M4A 等音频文件';songUI();return
+    }
+    editSong(picking,f)
   };
-  $('loadBG').onclick=()=>$('bgFile').click();
-  $('bgFile').onchange=e=>{let f=e.target.files[0];if(!f)return;setSong(f);playing=true;if(mode===3){hide();change(0)}audioInit();syncSong()};
-  $('clearBG').onclick=()=>{setSong(null);$('bgFile').value='';syncSong()};
-  $('loud').oninput=e=>bgAudio.volume=+e.target.value/100;bgAudio.volume=.65;setSong(null);
+  $('loud').oninput=e=>{
+    for(const el of [sound,...playlist.map(t=>t.audio)])el.volume=+e.target.value/100
+  };
+  $('loud').oninput({target:$('loud')});restoreSongs();songUI();
+  stage.addEventListener('pointerup',activateMusic);
+  window.addEventListener('keydown',e=>{if(!modal&&/^[1-4]$/.test(e.key))activateMusic()});
   $('hands').onclick=()=>cam?endCamera():startCamera();$('stopCam').onclick=endCamera;
   $('remember').onclick=()=>{commitWish();hide();toast(visitor?'祝福已预览':'祝福已保存')};
   $('reveal').onclick=()=>{commitWish(false);hide();intro()};
@@ -8155,36 +8258,105 @@ async function pickPhotos(e){
   }
   e.target.value='';refreshPhotos();toast('已添加 '+count+' 张'+(bad?'，跳过 '+bad+' 张':'')+(mem?'，部分仅本次可用':''))
 }
-function setSong(file,label){
-  if(bgAudio.src?.startsWith('blob:'))URL.revokeObjectURL(bgAudio.src);
-  songFile=file;bgAudio.src=file?URL.createObjectURL(file):originalSound;bgAudio.loop=true;
-  $('bgLabel').textContent=label||file?.name||'《TAKE ME》 · 附件原声节选';
+function setSong(file,label='',i=0){
+  const t=playlist[i],el=t.audio;
+  t.version=(t.version||0)+1;t.failed=false;
+  el.pause();
+  if(t.url)URL.revokeObjectURL(t.url);
+  t.file=file;t.label=label||file?.name||t.title;
+  t.url=file?URL.createObjectURL(file):'';
+  if(t.url||t.src)el.src=t.url||t.src;
+  else el.removeAttribute('src');
+  el.loop=true;el.load();
+  if(i===0){$('shareMusic').checked=false;$('shareAudio').hidden=!file}
+  songUI()
 }
+function activateMusic(){
+  if(musicStarted||!$('introPanel').hidden)return;
+  musicStarted=playing=true;syncSong()
+}
+async function editSong(i,file){
+  bgMessage='';
+  setSong(file,'',i);
+  const t=playlist[i],version=t.version;
+  if(file&&i===songIndex()){
+    musicStarted=playing=true;
+    if(paused){paused=false;controls()}
+  }
+  syncSong();
+  if(visitor)return;
+  try{await trackStore(t.key,file)}
+  catch{
+    if(t.version===version){
+      bgMessage=file?'浏览器未保存，本次打开期间有效':'浏览器未能清除保存的文件';
+      songUI()
+    }
+  }
+}
+function shareableTrack(){return $('shareMusic').checked?playlist[0].file:null}
+
 function audioInit(){
   try{
     if(!context){
       context=new (window.AudioContext||window.webkitAudioContext)();analysisNode=context.createAnalyser();analysisNode.fftSize=512;frequencies=new Uint8Array(analysisNode.frequencyBinCount);
-      for(const el of [sound,bgAudio])context.createMediaElementSource(el).connect(analysisNode);
+      for(const el of [sound,...playlist.map(t=>t.audio)])context.createMediaElementSource(el).connect(analysisNode);
       analysisNode.connect(context.destination)
     }if(context.state!=='running')context.resume().catch(()=>{})
   }catch{}
 }
 function meter(){
   let sum=0;
-  if(analysisNode&&context.state==='running'&&(!sound.paused||!bgAudio.paused)){
+  if(analysisNode&&context.state==='running'&&(!sound.paused||playlist.some(t=>!t.audio.paused))){
     analysisNode.getByteFrequencyData(frequencies);for(let i=1;i<45;i++)sum+=frequencies[i];sum=clamp(sum/(44*165))
   }
   level.current=mix(level.current,sum,.3)
 }
 function songUI(){
-  $('bgBtn').innerHTML=icon(playing?'pause':'dance');
-  $('bgBtn').setAttribute('aria-label',playing?'暂停音乐':'播放音乐');$('playBG').textContent=playing?'暂停音乐':'播放音乐';
+  const i=songIndex(), t=currentSong();
+  const ready=!!t?.audio.getAttribute('src')&&!t.failed;
+  const on=ready&&playing&&!paused&&!document.hidden;
+  const label=!ready?'导入音乐':on?'暂停音乐':'播放音乐';
+  $('bgBtn').innerHTML=icon(on?'pause':'dance');
+  $('bgBtn').setAttribute('aria-label',ready?label:'设置背景音乐');
+  $('bgBtn').title=ready?label+' · '+t.label:'设置背景音乐';
+  $('playBG').hidden=!ready;
+  $('playBG').textContent=label;
+  for(const [j,s] of playlist.entries()){
+    $('tune'+j).classList.toggle('current',i===j);
+    $('state'+j).textContent=s.failed?'无法播放':s.file?(visitor?'本次使用':'本机音乐'):s.src?'内置':'待导入';
+    $('name'+j).textContent=s.label||s.title;
+    $('pick'+j).textContent=s.file||s.src?'更换':'导入';
+    $('remove'+j).hidden=!s.file;
+    $('remove'+j).textContent=s.src?'恢复默认':'移除'
+  }
+  $('tune2').classList.toggle('current',i===2);
+  $('state2').textContent=custom?'本机音乐':'原声节选';
+  $('name2').textContent=custom?($('importer').files[0]?.name||'舞蹈音乐'):'TAKE ME';
+  $('bgLabel').textContent=bgMessage||(!t?'舞蹈和原声同步，点击「音源与起拍」可单独调整。':
+    !ready?'当前模式暂无可用音乐，请从本机导入。':on?'正在播放 · '+sceneModes[mode]:'已就绪 · '+sceneModes[mode]);
+  $('musicHelp').textContent=(visitor?'本次导入仅在此页使用。':'导入的音乐保存在当前浏览器。')+'猫猫雨和过山车之间切换时，音乐会接着播。'
 }
 function syncSong(){
-  if(!playing||paused||document.hidden||mode===3)bgAudio.pause();
-  else if(bgAudio.paused)bgAudio.play().catch(()=>{if(mode!==3&&!paused&&!document.hidden){playing=false;songUI();toast('点音乐键重新播放，或更换音频')}});
+  const t=currentSong();
+  const play=playing&&!paused&&!document.hidden&&t&&!t.failed&&t.audio.getAttribute('src');
+  for(const s of playlist)if(s!==t||!play)s.audio.pause();
+  if(!play)++bgRequest;
+  if(play&&t.audio.paused){
+    const request=++bgRequest;
+    audioInit();
+    t.audio.play().catch(e=>{
+      if(request!==bgRequest||currentSong()!==t||!t.audio.paused)return;
+      if(e.name==='NotAllowedError'){
+        playing=false;musicStarted=false;bgMessage='请点播放音乐'
+      }else{
+        t.failed=true;bgMessage='音频不可用，请更换文件'
+      }
+      songUI()
+    })
+  }
   songUI()
 }
+
 
 
 function linkOut(link){
@@ -8205,7 +8377,7 @@ async function saveCard(){
       let data=p.blob?await sharing.compressPhoto(p.blob):p.url;
       if(/^data:image\/(webp|png|jpeg);base64,/.test(data))payload.photos.push({name:p.name,data})
     }
-    if(songFile){
+    const songFile=shareableTrack();if(songFile){
       payload.audio=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(songFile)});
       payload.audioName=songFile.name||'好友的音乐'
     }
@@ -8223,9 +8395,10 @@ async function saveCard(){
     }
     if(!originalSound.startsWith('data:'))el('bundle').dataset.track=await embed(originalSound);
     el('bundle').textContent=JSON.stringify(payload).replaceAll('<','\\u003c');
-    for(let id of ['webgl','thumbs','actions','modes','colors','sliders','hubTabs','shareStatus','camStatus','stateText'])el(id).innerHTML='';
+    for(let id of ['webgl','thumbs','actions','modes','colors','sliders','hubTabs','shareStatus','camStatus','stateText','name0','name1','name2','bgLabel','state0','state1','state2'])el(id).innerHTML='';
     for(let id of ['dancers','cameraPanel','handCursor','modal','alert','linkLine','introPanel','webgl'])el(id).hidden=true;
-    for(let id of ['music','backgroundSong'])el(id).removeAttribute('src');
+    for(let id of ['music','backgroundSong','rideSong'])el(id).removeAttribute('src');
+    el('shareAudio').hidden=true;el('shareMusic').removeAttribute('checked');
     doc.querySelectorAll('script[src]').forEach(el=>el.remove());
     const file=new Blob(['<!doctype html>\n',doc.outerHTML],{type:'text/html;charset=utf-8'});
     const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download='Aurora-Noel-Card.html';document.body.appendChild(a);a.click();a.remove();
@@ -8237,7 +8410,7 @@ async function cloudCard(){
   let status=$('shareStatus');$('sendGift').disabled=true;
   try{
     const f=wishData();
-    const result=await sharing.createShareLink({...f,photos,audioFile:songFile,onProgress:(i,n)=>status.textContent='正在压缩照片 '+i+' / '+n,onAudioProgress:v=>status.textContent=v});
+    const result=await sharing.createShareLink({...f,photos,audioFile:shareableTrack(),onProgress:(i,n)=>status.textContent='正在压缩照片 '+i+' / '+n,onAudioProgress:v=>status.textContent=v});
     linkOut(result.url)
   }catch(e){
     status.textContent=({'audio-too-large':'音乐超过 5 MB','photo-too-large':'单张照片过大','too-large':'请减少照片数量','network':'网络不可用'})[e.message]||'此站点未启用云端分享，仍可下载完整贺卡。'
@@ -8259,7 +8432,7 @@ async function bootGift(){
       sceneUI();intro();
       if(data.audio&&/^data:audio\/[a-zA-Z0-9.+-]+;base64,/.test(data.audio))setSong(await (await fetch(data.audio)).blob(),String(data.audioName||'好友的音乐'));
       else if(id&&data.hasAudio)setSong(await sharing.loadGiftAudio(id),String(data.audioName||'好友的音乐'));
-      if(songFile)$('openGift').textContent='进入圣诞树并播放音乐';
+      if(playlist[0].file)$('openGift').textContent='进入圣诞树并播放音乐';
       $('remember').textContent='应用到本次预览';return
     }
     if(id)toast('当前站点未配置此分享链接');
@@ -8359,7 +8532,7 @@ function icon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+
 for(const key of ['info','full','prev','next','close'])$(key).innerHTML=icon(key);
 const tabs=sceneModes.map((name,i)=>{
   const b=document.createElement('button');b.innerHTML=icon(['tree','rain','train','dance'][i])+name;
-  b.onclick=()=>change(i);$('modes').appendChild(b);return b
+  b.onclick=()=>{change(i);activateMusic()};$('modes').appendChild(b);return b
 });
 function toast(msg){$('alert').textContent=msg;$('alert').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('alert').hidden=true,2300)}
 function controls(){
@@ -8388,8 +8561,8 @@ function writeAction(){
 }
 let ticket=0;
 function sync(){
-  syncSong();const n=++ticket;
-  if(mode!==3||stop()||!sound.getAttribute('src')){sound.pause();controls();return}
+  if(mode!==3)sound.pause();syncSong();const n=++ticket;
+  if(mode!==3||stop()||!sound.getAttribute('src')){if(mode===3)sound.pause();controls();return}
   audioInit();sound.muted=isMuted;
   sound.play().then(()=>{if(ticket===n){silent=false;controls()}}).catch(()=>{
     if(ticket!==n||stop())return;
@@ -8403,7 +8576,7 @@ function source(src){
 }
 function change(n,standby=false){
   if(mode===n&&n!==0){if(paused){paused=false;sync()}return}
-  $('dancers').hidden=true;mode=n;local=0;paused=standby;spread=0;hold=false;velocity=0;zoom=1;speed=0;layout();
+  bgMessage='';$('dancers').hidden=true;mode=n;local=0;paused=standby;spread=0;hold=false;velocity=0;zoom=1;speed=0;layout();
   if(n===2){carTravel=5.1;yaw=0}
   document.body.dataset.mode=String(mode);
   $('title').innerHTML=n===3?'TAKE <i>ME</i>':'Aurora<br> <i>Noël</i>';
@@ -8519,6 +8692,6 @@ function loop(tm){
 }
 resize();source(originalSound);
 if(params.has('dance')&&!params.has('gift')&&!params.has('intro')&&!location.hash)change(3,true);else change(0);
-engine();setupHub();requestAnimationFrame(loop);mount();
+engine();setupHub();if(params.has('music'))focusHub(4);requestAnimationFrame(loop);mount();
 
 </script></body></html>
