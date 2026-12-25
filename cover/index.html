@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#041823"><title>Aurora Noël · 四猫冬日派对</title>
+<meta name="theme-color" content="#041823"><title>Aurora Noël · 四猫变装派对</title>
 <style>
 :root{color-scheme:dark;--iv:#fff4d4;--gold:#ffda91;--glass:rgba(9,29,37,.82);--hair:1px solid #ffe9bc47;--sans:"PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -166,9 +166,9 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 <body data-mode="0">
 <canvas id="sky"></canvas><div id="webgl" hidden></div>
 <canvas id="stage" aria-label="四猫圣诞树互动场景"></canvas><canvas id="dancers" hidden aria-hidden="true" style="pointer-events:none"></canvas><div class="shade"></div>
-<header><div class="mark"><svg class="em" viewBox="0 0 40 40"><path d="M5 23Q3 18 5 8Q7 6 15 13Q21 11 26 13Q34 6 35 8Q37 19 35 23C36 37 4 37 5 23Z"/><path d="M12 21v2m16-2v2m-10 2q2 3 4 0M20 1q0 6 5 6-5 0-5 5 0-5-5-5 5 0 5-6Z"/></svg>WINTER CATS</div>
+<header><div class="mark"><svg class="em" viewBox="0 0 40 40"><path d="M5 23Q3 18 5 8Q7 6 15 13Q21 11 26 13Q34 6 35 8Q37 19 35 23C36 37 4 37 5 23Z"/><path d="M12 21v2m16-2v2m-10 2q2 3 4 0M20 1q0 6 5 6-5 0-5 5 0-5-5-5 5 0 5-6Z"/></svg>COVER CAT</div>
 <div class="tools"><button id="homeHands" class="pill" aria-label="手势控制" aria-pressed="false" title="开启手势控制，使用摄像头操作经典圣诞树"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.3 12.4V5.1a1.55 1.55 0 0 1 3.1 0v5.1-7a1.55 1.55 0 0 1 3.1 0v7-5.8a1.55 1.55 0 0 1 3.1 0v6.5-4.1a1.55 1.55 0 0 1 3.1 0v7.6c0 4.3-2.7 7.4-7.1 7.4-2.7 0-4.4-1.1-6.1-3.3l-4-5.5c-1.1-1.6.9-3.5 2.4-2.2l2.4 2.3v-.7Z"/><path d="M7.3 13.1c1.7-.1 3.4.9 4 2.5"/></svg><span id="homeHandsText">手势控制</span></button><button class="circle" id="workshop" aria-label="圣诞布置与原版功能" title="圣诞布置与原版功能"></button><button class="circle" id="bgBtn" aria-label="播放音乐"></button><button class="circle" id="volume" hidden aria-label="切换声音"></button><button class="circle" id="pause" aria-label="暂停"></button><button class="circle" id="full" aria-label="切换全屏"></button><button class="circle" id="info" aria-label="玩法与设置"></button></div></header>
-<main><div class="kicker" id="kicker">WINTER EDITION</div><h1 id="title">Aurora<br> <i>Noël</i></h1><div class="sub" id="subtitle">四猫冬日派对</div><div id="countdown"></div><div id="wish"></div><div id="hint" class="hint"></div><div id="actions"></div><div id="track" hidden><div id="progressbar"></div></div></main>
+<main><div class="kicker" id="kicker">CHRISTMAS EDITION</div><h1 id="title">Aurora<br> <i>Noël</i></h1><div class="sub" id="subtitle">四猫变装派对</div><div id="countdown"></div><div id="wish"></div><div id="hint" class="hint"></div><div id="actions"></div><div id="track" hidden><div id="progressbar"></div></div></main>
 <footer><nav id="modes" aria-label="选择玩法"></nav></footer>
 <button id="credit">Aurora Noël · @wdaaaa</button><div id="note">仅供驻车时体验</div>
 <div id="alert" hidden role="status"></div>
@@ -234,7 +234,7 @@ body:not([data-mode='0']) #countdown,body:not([data-mode='0']) #wish{display:non
 <div class="row"><button id="choose" class="pill">选取音频或视频</button><button id="reset" class="pill">恢复默认</button></div>
 <p class="row"><label for="offset">舞步微调</label><input id="offset" type="range" min="-1000" max="1000" value="0" step="20"><output id="ms">0 ms</output></p>
 <p>选取的文件只在本机播放。正值会让舞步提前。仅供个人非商业欣赏，请在驻车时使用。</p>
-<p id="engine"></p><p>基于 <a href="https://github.com/wdaaaa/aurora-noel" target="_blank" rel="noopener">Aurora Noël · @wdaaaa</a> 改编。冬日装扮版使用原创猫咪造型。</p>
+<p id="engine"></p><p>基于 <a href="https://github.com/wdaaaa/aurora-noel" target="_blank" rel="noopener">Aurora Noël · @wdaaaa</a> 改编。四只小猫的造型根据用户提供的圣诞合照改编。</p>
 <details><summary>原项目许可与署名</summary><pre>Aurora Noël Non-Commercial License
 极光圣诞树 · 禁止商用许可
 
@@ -298,8 +298,8 @@ THE SOFTWARE.
 <audio preload="none" loop id="backgroundSong" playsinline></audio><audio preload="none" loop id="rideSong" playsinline></audio>
 <script type="application/json" id="bundle">null</script>
 <input type="file" id="importer" accept="audio/*,video/*" hidden><audio preload="metadata" id="music" playsinline></audio>
-<img hidden id="atlas" alt="" src="portraits.png">
-<img hidden id="ridesheet" alt="" src="coaster.png"><img hidden id="winterHeads" alt="" src="heads.png">
+<img hidden id="atlas" alt="" src="portraits.png?v=f864bac6">
+<img hidden id="ridesheet" alt="" src="coaster.png?v=caf1ad98"><img hidden id="winterHeads" alt="" src="heads.png?v=31bac400">
 <img hidden id="posesA" alt="" src="../assets/dance-1.png">
 <img hidden id="posesB" alt="" src="../assets/dance-2.png">
 <img hidden id="posesC2" alt="" src="../assets/dance-3.png">
@@ -7170,7 +7170,7 @@ const clamp=(v,a=0,b=1)=>min(b,max(a,v)), mix=(a,b,p)=>a+(b-a)*p, mod=(a,n)=>(a%
 function smooth(a,b,x){let v=clamp((x-a)/(b-a));return v*v*(3-2*v)}
 function rng(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
 const R=rng(122524), range=(n,f)=>Array.from({length:n},(_,i)=>f(i));
-const names=["红帽橘子","薄荷耳罩","鹿角团子","兔耳雪球"], shot=[], frames=[], hit=[], sceneModes=['圣诞树','猫猫雨','过山车','舞蹈'];
+const names=["芝士猫","蒙面猫","卷发猫","汉堡猫"], shot=[], frames=[], hit=[], sceneModes=['圣诞树','猫猫雨','过山车','舞蹈'];
 let w,h,dpr,tall,unit,cx,cy,focal,distance,zoom=1,clock=0,mode=0,local=0,yaw=0,hold=false,spread=0,velocity=0;
 let gpu=null,paused=false,modal=false,selection=0,carSpeed=1,density=1,carTravel=0,speed=0,toastTimer,isMuted=false,custom='',silent=false,delay=0;
 const clip=16.99, stop=()=>paused||modal||document.hidden;
@@ -7363,12 +7363,12 @@ function rain(){
 // Photo rig. All landmarks are in the original, transparent 1254px sheets.
 // Only build the individual pieces once, never read pixels back from the GPU.
 const wardrobe=[];
-const headRects=[[5,0,601,617],[620,70,633,544],[19,628,584,623],[624,625,618,627]];
+const headRects=[[40,20,572,604],[672,2,531,618],[13,628,631,619],[648,632,587,612]];
 function dress(id){
   if(wardrobe[id])return wardrobe[id];
   const a=$('posesA'),b=$('posesB'),c=$('posesC2');
   if(!a.naturalWidth||!b.naturalWidth||!c.naturalWidth||!$('winterHeads').naturalWidth)return null;
-  const at=xs=>xs[id];
+  // All four costumes share the golden kitten fur from the first atlas column.
   function piece(src,x,y,w,h,shape){
     const layer=surface(w);layer.height=h;
     const g=layer.getContext('2d');
@@ -7394,23 +7394,23 @@ function dress(id){
     return layer
   }
   const face=surface(176);face.getContext('2d').drawImage($('winterHeads'),...headRects[id],0,0,176,176);
-  const body=piece(b,at([177,483,782,1083]),1050,158,212,g=>{
+  const body=piece(b,177,1050,158,212,g=>{
     g.moveTo(-42,-104);g.quadraticCurveTo(-77,-88,-59,-35);
     g.bezierCurveTo(-52,-5,-84,19,-64,76);
     g.bezierCurveTo(-49,112,46,113,64,76);
     g.bezierCurveTo(83,22,54,-5,60,-34);
     g.quadraticCurveTo(76,-82,41,-104);g.closePath()
   });
-  const shoulder=at([130,438,730,1014]),mitt=at([123,427,725,1009]);
+  const shoulder=130,mitt=123;
   const sleeve=piece(b,shoulder,109,37,85);
   const wrist=piece(b,mitt+3,66,33,74);
-  const pad=piece(b,at([154,450,748,1043]),at([571,573,578,578]),53,55);
-  const fist=piece(a,at([234,537,845,1145]),at([975,981,981,979]),42,39);
-  const thigh=piece(b,at([211,526,819,1117]),1127,53,104);
-  const shin=piece(a,at([210,518,812,1108]),345,38,77);
-  const foot=piece(a,at([211,508,811,1104]),389,48,31);
-  const sole=piece(a,at([136,437,757,1053]),1146,45,65);
-  const tail=piece(c,at([119,416,717,989]),367,69,69);
+  const pad=piece(b,154,571,53,55);
+  const fist=piece(a,234,975,42,39);
+  const thigh=piece(b,211,1127,53,104);
+  const shin=piece(a,210,345,38,77);
+  const foot=piece(a,211,389,48,31);
+  const sole=piece(a,136,1146,45,65);
+  const tail=piece(c,119,367,69,69);
   return wardrobe[id]={face,body,sleeve,wrist,pad,fist,thigh,shin,foot,sole,tail}
 }
 function realDancer(i,x,y,step,p,t){
@@ -7472,7 +7472,7 @@ function realDancer(i,x,y,step,p,t){
   const arms=[[-1,L],[1,R]].sort((a,b)=>a[1][5]-b[1][5]);
   for(let [side,arm] of arms)if(arm[5]<0)limb(side,arm);
   pivot(turn*19+nod*.35,-65+3*sin(p.phase+.35),nod*PI/180-roll*.44);
-  g.translate(0,[-15,-8,-16,-14][i]);blit(outfit.face,[152,174,151,156][i],[155,150,160,158][i]);
+  g.translate(0,[4,0,0,2][i]);blit(outfit.face,[158,148,172,164][i],[167,172,169,171][i]);
   g.restore();
   for(let [side,arm] of arms)if(arm[5]>=0)limb(side,arm);
   g.restore();g.restore()
@@ -7569,7 +7569,7 @@ function carriage(i,p,ang){
   g.translate(p.x,p.y);
   g.rotate(ang+.013*sin(carTravel*2.4-i));g.scale(k,k);
   shine(g,0,-194,407,amber);
-  if(tile)g.drawImage(img,(i%2)*tile+2,(i>>1)*th+2,tile-4,th-4,[-337,-310,-337,-310][i],-638,652,652);
+  if(tile)g.drawImage(img,(i%2)*tile+2,(i>>1)*th+2,tile-4,th-4,-326,-638,652,652);
   g.restore()
 }
 function train(){
@@ -7918,13 +7918,13 @@ function createCompany(T){
     }))
   }));
   function actor(i,p,t){
-    const at=a=>a[i];
+  // All four costumes share the golden kitten fur from the first atlas column.
     const {hip,shoulder,turn,drop,lf,rf,liftL,liftR,nod,L,R,phase}=p;
     const hy=-126+drop,sy=hy-138,lean=atan2(shoulder-hip,138);
     const yaw=turn*.56,ca=cos(yaw),sa=sin(yaw);
     const shoulderPoint=(x,y,z)=>[shoulder+cos(lean)*x-sin(lean)*y,sy+sin(lean)*x+cos(lean)*y,z];
     // Photo projection on a rounded rib cage, waist and haunches.
-    const cx=at([177,483,782,1083]),torso=[
+    const cx=177,torso=[
       [-36,39,37],[-22,52,48],[3,65,54],[27,64,53],[52,61,52],[82,65,56],
       [108,71,59],[131,71,57],[146,62,49],[155,43,35],[161,20,20],[162,2,2]
     ];
@@ -7940,7 +7940,7 @@ function createCompany(T){
       }
     }
     // The curled tail is rooted at the pelvis and follows lateral momentum.
-    const tx=at([119,416,717,989]),tailSide=cos(p.cycle*14+i)*7;
+    const tx=119,tailSide=cos(p.cycle*14+i)*7;
     const tail=[hip-66+.55*tailSide,hy+60+4*sin(p.cycle*13+i),-54];
     paw(C,tail,43,38,15,tx,367,34,33,.24*sin(p.cycle*13+i));
     // Same front view for every turn. Depth moves the nose ahead of the
@@ -7952,9 +7952,9 @@ function createCompany(T){
     D.grid(26,24);
     for(let row=0;row<=24;row++)for(let col=0;col<=26;col++){
       const u=(col/13-1),v=row/24;
-      const x=[74,84,73,76][i]*u, y=mix([-91,-79,-93,-89][i],61,v);
+      const x=[76,71,83,79][i]*u, y=mix([-76,-83,-81,-80][i],84,v);
       const muzzle=12*Math.exp(-((x*x)/870+(y-30)*(y-30)/490));
-      const z=53*sqrt(max(0,1-.78*u*u-.00011*y*y))+muzzle;
+      const z=53*sqrt(max(0,1-.78*u*u-.00011*y*y))+muzzle+26*smooth(44,84,y);
       const px=x*ct+z*st,py=y-pitch*z;
       D.put(add(neck,[1.045*(px*cr-py*sr),1.045*(px*sr+py*cr),z*ct-x*st+y*pitch+13]),
         hx0+hw*(u+1)*.5,hy0+v*hh,1-.11*abs(turn)*u*turn)
@@ -7969,7 +7969,7 @@ function createCompany(T){
       tube(base,knee,heel,[33,25,19],f=>[
         cx+side*min(35,26+f*12),1114+f*91,12,1-.22*crossed
       ]);
-      paw(A,add(heel,[0,4,8]),23,14,17,at([211,508,811,1104]),389,20,12,
+      paw(A,add(heel,[0,4,8]),23,14,17,211,389,20,12,
         side*(lift*.004+crossed*.29),1-.24*crossed)
     }
     foot(-1,lf,liftL);foot(1,rf,liftR);
@@ -7984,15 +7984,15 @@ function createCompany(T){
         return [v[0]*cos(lean)-v[1]*sin(lean),v[0]*sin(lean)+v[1]*cos(lean),v[2]]
       }
       const elbow=add(root,mul(joint(0),upper)),tip=add(elbow,mul(joint(1),lower));
-      const x=at([123,427,725,1009]);
+      const x=123;
       tube(root,elbow,tip,[26,22,18],f=>[
         x+7*(1-f),135-f*88,13, .87+.15*f
       ]);
       const size=1+.16*clamp(depth),roll=atan2(tip[0]-elbow[0],elbow[1]-tip[1])*.58;
-      paw(A,tip,22*size,22*size,21,at([234,537,845,1145]),at([975,981,981,979]),19,18,roll);
+      paw(A,tip,22*size,22*size,21,234,975,19,18,roll);
       const show=smooth(.25,.9,pads);
       const cushion=add(tip,[0,0,show*10-6]);
-      paw(B,cushion,23*size*show,23*size*show,22,at([154,450,748,1043]),at([571,573,578,578]),23,24,roll)
+      paw(B,cushion,23*size*show,23*size*show,22,154,571,23,24,roll)
 
     }
     arm(-1,L);arm(1,R)
@@ -8113,7 +8113,7 @@ function sceneUI(){
   document.body.dataset.orbit=classicOn()&&gpu?'1':'0';
   for(let [n,k] of ['catView','orbitView','floatView'].entries())$(k).classList.toggle('active',variant===n);
   if(mode===0){
-    $('subtitle').textContent=['四猫冬日派对','经典圣诞树','星光漂浮'][variant];
+    $('subtitle').textContent=['四猫变装派对','经典圣诞树','星光漂浮'][variant];
     if(!cam)$('hint').textContent=variant?'轻触相框 · 双指缩放 · 长按绽放':'轻触相框看大图 · 横滑旋转';
   }
   $('renderState').textContent=gpu?'3D 场景 · 拖动旋转，按住绽放星光':'轻量画布 · 部分材质与抓取效果需 WebGL 2';
@@ -8220,7 +8220,7 @@ function setupHub(){
   $('reveal').onclick=()=>{commitWish(false);hide();intro()};
   $('shareWish').onclick=shareWish;$('saveCard').onclick=saveCard;$('sendGift').onclick=cloudCard;
   $('send').hidden=!navigator.share;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('giftLink').value);toast('已复制')}catch{$('giftLink').select();toast('请手动复制链接')}};
-  $('send').onclick=()=>navigator.share({title:'四猫冬日派对',url:$('giftLink').value}).catch(()=>{});
+  $('send').onclick=()=>navigator.share({title:'四猫变装派对',url:$('giftLink').value}).catch(()=>{});
   $('cloudShare').hidden=!/^https?:$/.test(location.protocol)||location.hostname.endsWith('github.io');
   paintWish();bootGift();sceneUI()
 }
@@ -8651,8 +8651,8 @@ function change(n,standby=false){
   if(n===2){carTravel=5.1;yaw=0}
   document.body.dataset.mode=String(mode);
   $('title').innerHTML=n===3?'TAKE <i>ME</i>':'Aurora<br> <i>Noël</i>';
-  $('kicker').textContent=n===3?'CHRISTMAS DANCE':'WINTER EDITION';
-  $('subtitle').textContent=['四猫冬日派对','漫天猫猫雨','环树过山车','四猫舞团'][n];
+  $('kicker').textContent=n===3?'CHRISTMAS DANCE':'CHRISTMAS EDITION';
+  $('subtitle').textContent=['四猫变装派对','漫天猫猫雨','环树过山车','四猫舞团'][n];
   $('hint').textContent=['轻触相框看大图 · 横滑旋转','点一下，接住一只小猫','沿着金色光环，出发！','跟着节拍，一起摇摆'][n];
   sceneUI();if(mode===3)restart();else sync()
 }
